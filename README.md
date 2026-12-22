@@ -2,7 +2,7 @@
 
 Source of [www.protoslang.com](https://www.protoslang.com), implemented as a
 Protos Native application. Canonical Protos documentation is owned by
-[`guillermomolina/protos`](https://github.com/guillermomolina/protos); this
+[`protoslang/protos`](https://github.com/protoslang/protos); this
 repository renders, navigates and serves it without maintaining a content fork.
 
 > Status: WEB016-C/D implementation with WEB016-E automated image
@@ -89,9 +89,9 @@ repository renders, navigates and serves it without maintaining a content fork.
 ### Provenance
 
 - Development documentation resolves `main` to one exact commit and root tree
-  (`/repos/guillermomolina/protos/commits/main`), then reads one bounded
+  (`/repos/protoslang/protos/commits/main`), then reads one bounded
   recursive tree. Sources are fetched from
-  `raw.githubusercontent.com/guillermomolina/protos/<revision>/<path>` only when
+  `raw.githubusercontent.com/protoslang/protos/<revision>/<path>` only when
   the captured catalog admits exactly that regular blob. Every page shows the
   commit, tree and blob identities. A page never mixes catalog generations.
 - The D064 Standard Library API publication is selected independently by
@@ -538,7 +538,7 @@ manual dispatch (no inputs):
 1. Validates `protos-runtime.lock.json` (exact fields, schema 2, repository,
    canonical SNAPSHOT version, 40-hex revision, linux/amd64, digest-pinned
    images).
-2. Checks out `guillermomolina/protos` at the exact locked revision into
+2. Checks out `protoslang/protos` at the exact locked revision into
    `.ci-protos`, verifying HEAD and a clean tree.
 3. Pulls the locked `protos-ci` builder with the repository `GITHUB_TOKEN`
    (fails if unavailable) and runs `mvn -q clean`, `make build-native` and
@@ -552,7 +552,7 @@ manual dispatch (no inputs):
 
 The step summary records the website commit, Protos revision and version,
 archive SHA-256 and the immutable reference
-`ghcr.io/guillermomolina/protos-website@sha256:...`. That digest, never a
+`ghcr.io/protoslang/protos-website@sha256:...`. That digest, never a
 mutable tag, identifies the deployable image. The workflow does not deploy.
 
 Updating the runtime normally means editing `sourceRevision` in the lock and,
@@ -564,9 +564,9 @@ Validation on mafalda and any cutover are manual and separately authorized,
 using only the immutable reference from the step summary:
 
 ```sh
-docker pull --platform linux/amd64 ghcr.io/guillermomolina/protos-website@sha256:<digest>
+docker pull --platform linux/amd64 ghcr.io/protoslang/protos-website@sha256:<digest>
 docker image inspect --format '{{json .Config.Labels}}' \
-    ghcr.io/guillermomolina/protos-website@sha256:<digest>
+    ghcr.io/protoslang/protos-website@sha256:<digest>
 ```
 
 ### Optional local compose build

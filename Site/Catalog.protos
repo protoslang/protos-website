@@ -9,9 +9,9 @@ Json: import("./Json.protos")
 Text: import("./Text.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-repository: "guillermomolina/protos"
-github: "https://github.com/guillermomolina/protos"
-api: "https://api.github.com/repos/guillermomolina/protos"
+repository: "protoslang/protos"
+github: "https://github.com/protoslang/protos"
+api: "https://api.github.com/repos/protoslang/protos"
 
 commitEndpoint: api + "/commits/main"
 

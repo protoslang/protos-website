@@ -11,8 +11,8 @@ Json: import("./Json.protos")
 Text: import("./Text.protos")
 Catalog: import("./Catalog.protos")
 
-raw: "https://raw.githubusercontent.com/guillermomolina/protos"
-github: "https://github.com/guillermomolina/protos"
+raw: "https://raw.githubusercontent.com/protoslang/protos"
+github: "https://github.com/protoslang/protos"
 
 notFound: () => {
     {

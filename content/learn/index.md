@@ -7,7 +7,7 @@ description: Follow the current programming guides, tutorials and examples.
 
 Protos is built around objects, slots, delegation, closures, Futures and
 Actors. The primary documentation below is read directly from the current
-`guillermomolina/protos/main` through a revision-coherent GitHub reader.
+`protoslang/protos/main` through a revision-coherent GitHub reader.
 
 - [Try Protos](/docs/document/docs/guide/00-try-protos.md) — current installation and first-run instructions
 - [First program](/docs/document/docs/guide/first-program.md) — start programming

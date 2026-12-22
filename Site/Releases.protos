@@ -8,9 +8,9 @@ Text: import("./Text.protos")
 Upstreams: import("./Upstreams.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-endpoint: "https://api.github.com/repos/guillermomolina/protos/releases?per_page=10"
-downloadBase: "https://github.com/guillermomolina/protos/releases/download/"
-releasePage: "https://github.com/guillermomolina/protos/releases/tag/"
+endpoint: "https://api.github.com/repos/protoslang/protos/releases?per_page=10"
+downloadBase: "https://github.com/protoslang/protos/releases/download/"
+releasePage: "https://github.com/protoslang/protos/releases/tag/"
 
 // `vMAJOR.MINOR.PATCH`, each component 1..8 decimal digits.
 validTag: (tag) => {

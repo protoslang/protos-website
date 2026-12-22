@@ -22,15 +22,15 @@ Config: import("./Config.protos")
 Http: import("./Http.protos")
 Text: import("./Text.protos")
 
-restPrefix: "https://api.github.com/repos/guillermomolina/protos/"
+restPrefix: "https://api.github.com/repos/protoslang/protos/"
 
 allowedPrefixes: [
     restPrefix,
-    "https://raw.githubusercontent.com/guillermomolina/protos/",
-    "https://raw.githubusercontent.com/guillermomolina/protos-website/main/protos-d064-publications.json",
-    "https://github.com/guillermomolina/protos/discussions/categories/announcements.atom",
-    "https://ghcr.io/token?scope=repository%3Aguillermomolina%2Fprotos-stdlib-documentation%3Apull&service=ghcr.io",
-    "https://ghcr.io/v2/guillermomolina/protos-stdlib-documentation/",
+    "https://raw.githubusercontent.com/protoslang/protos/",
+    "https://raw.githubusercontent.com/protoslang/protos-website/main/protos-d064-publications.json",
+    "https://github.com/protoslang/protos/discussions/categories/announcements.atom",
+    "https://ghcr.io/token?scope=repository%3Aprotoslang%2Fprotos-stdlib-documentation%3Apull&service=ghcr.io",
+    "https://ghcr.io/v2/protoslang/protos-stdlib-documentation/",
     "https://pkg-containers.githubusercontent.com/"
 ]
 

@@ -14,10 +14,10 @@ Text: import("./Text.protos")
 Upstreams: import("./Upstreams.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-repository: "guillermomolina/protos"
-indexUrl: "https://raw.githubusercontent.com/guillermomolina/protos-website/main/protos-d064-publications.json"
-tokenUrl: "https://ghcr.io/token?scope=repository%3Aguillermomolina%2Fprotos-stdlib-documentation%3Apull&service=ghcr.io"
-registry: "https://ghcr.io/v2/guillermomolina/protos-stdlib-documentation"
+repository: "protoslang/protos"
+indexUrl: "https://raw.githubusercontent.com/protoslang/protos-website/main/protos-d064-publications.json"
+tokenUrl: "https://ghcr.io/token?scope=repository%3Aprotoslang%2Fprotos-stdlib-documentation%3Apull&service=ghcr.io"
+registry: "https://ghcr.io/v2/protoslang/protos-stdlib-documentation"
 cdnPrefix: "https://pkg-containers.githubusercontent.com/"
 
 manifestMediaType: "application/vnd.oci.image.manifest.v1+json"

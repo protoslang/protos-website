@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "repository": "guillermomolina/protos",
+  "repository": "protoslang/protos",
   "documentation": {
     "selector": "development",
     "ref": "main",

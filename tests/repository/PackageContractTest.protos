@@ -106,7 +106,7 @@ tests: [
         // Supported schema version.
         Assertions.require(Json.integerField(lock, "schemaVersion", 0, 1000) == 2)
         // Exact source repository.
-        Assertions.require(Json.stringField(lock, "repository") == "guillermomolina/protos")
+        Assertions.require(Json.stringField(lock, "repository") == "protoslang/protos")
         // Canonical numeric SNAPSHOT runtime version.
         Assertions.require(isSnapshotVersion(Json.stringField(lock, "runtimeVersion")))
         // Full lowercase hexadecimal source revision.
@@ -119,7 +119,7 @@ tests: [
         Assertions.require(isDigestPinned(Json.stringField(lock, "baseImage")))
         Assertions.require(isDigestPinned(Json.stringField(lock, "unpackImage")))
         // Expected builder repository.
-        Assertions.require(Text.startsWith(builder, "ghcr.io/guillermomolina/protos-ci@sha256:"))
+        Assertions.require(Text.startsWith(builder, "ghcr.io/protoslang/protos-ci@sha256:"))
     }),
     Test("publication workflow is automatic and lock driven", (environment) => {
         fs: environment.filesystem
@@ -147,7 +147,7 @@ tests: [
     Test("workflow checks out the exact locked Protos revision", (environment) => {
         workflow: R.readText(environment.filesystem, ".github/workflows/publish-image.yml")
         // Separate public Protos checkout at the validated lock revision.
-        Assertions.require(Text.contains(workflow, "repository: guillermomolina/protos"))
+        Assertions.require(Text.contains(workflow, "repository: protoslang/protos"))
         Assertions.require(Text.contains(workflow, "ref: ${{ steps.lock.outputs.revision }}"))
         Assertions.require(Text.contains(workflow, "path: .ci-protos"))
         Assertions.require(Text.contains(workflow, "persist-credentials: false"))

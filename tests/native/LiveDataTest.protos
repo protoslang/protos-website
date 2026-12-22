@@ -279,7 +279,7 @@ tests: [
         // Native asset.
         Assertions.require(
             selected.native.url ==
-                "https://github.com/guillermomolina/protos/releases/download/v0.4.2/protos-0.4.2-native-linux-x86_64.zip"
+                "https://github.com/protoslang/protos/releases/download/v0.4.2/protos-0.4.2-native-linux-x86_64.zip"
         )
         invalid: Support.utf8("[" + F.releaseJson("0.4.1", "2026-02-30T00:00:00Z", true) + "]")
         // Invalid date refused.
@@ -335,7 +335,7 @@ tests: [
         // Decimal link.
         Assertions.require(
             result.entries[0].href ==
-                "https://github.com/guillermomolina/protos/issues/1"
+                "https://github.com/protoslang/protos/issues/1"
         )
     }),
     Test("workflow runs validation", () => {

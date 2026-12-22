@@ -233,7 +233,7 @@ tests: [
         // Raw URL from revision and path.
         Assertions.require(
             descriptor.rawUrl ==
-                ("https://raw.githubusercontent.com/guillermomolina/protos/" + F.revision + "/spec/PROTOS_LANGUAGE_SPEC.md")
+                ("https://raw.githubusercontent.com/protoslang/protos/" + F.revision + "/spec/PROTOS_LANGUAGE_SPEC.md")
         )
         // Exact length.
         Assertions.require(Documents.normalize(descriptor, 200, Support.utf8(F.source)).ok)

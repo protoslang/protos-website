@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var PROJECT = 'https://github.com/guillermomolina/protos';
+  var PROJECT = 'https://github.com/protoslang/protos';
 
   // Mobile navigation.
   function wireMenu(doc) {

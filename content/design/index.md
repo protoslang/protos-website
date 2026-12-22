@@ -75,6 +75,6 @@ not as the default substrate for scale.
 ## Canonical design source
 
 The current project reference material includes the
-[Protos design philosophy](https://github.com/guillermomolina/protos/blob/main/AGENTS.work/REFERENCE.md).
+[Protos design philosophy](https://github.com/protoslang/protos/blob/main/AGENTS.work/REFERENCE.md).
 For current normative semantics, consult the
 [live specification from `main`](/docs/live/?family=spec).
