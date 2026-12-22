@@ -2,32 +2,32 @@
 
 ## Repository purpose
 
-`guillermomolina/protos-website` owns the public website implementation for
+`protoslang/protos-website` owns the public website implementation for
 Protos. It is a companion repository, not the authority for Protos language
 semantics or maintained canonical language documentation.
 
 ## Authority boundary
 
-- `guillermomolina/protos` remains operational authority for formal Protos work
+- `protoslang/protos` remains operational authority for formal Protos work
   and authoritative for language implementation, specification, maintained guide
   material, tutorials, examples, and design sources it owns.
-- `guillermomolina/protos/spec` remains normative language and Standard Library
+- `protoslang/protos/spec` remains normative language and Standard Library
   authority.
 - Canonical durable, non-normative Protos project records live in
-  `guillermomolina/protos-project-docs:docs/project/**`.
+  `protoslang/protos-project-docs:docs/project/**`.
 - Website-local implementation, content presentation, deployment behavior, and
   website-local Issues remain owned by this repository.
 - This repository may curate, render, index, style, navigate, and serve those
   sources. Canonical documentation is read at runtime, anonymously and
-  read-only, from exact Git revisions of `guillermomolina/protos`; every served
+  read-only, from exact Git revisions of `protoslang/protos`; every served
   representation identifies the exact commit it was rendered from.
 - Generated/materialized canonical Protos inputs must not be committed as a
   separately maintained content fork.
 - Website work must not silently redefine Protos semantics.
-- Formal Protos work coordinated from `guillermomolina/protos` must not be
+- Formal Protos work coordinated from `protoslang/protos` must not be
   duplicated as an independent formal lifecycle here. When such work requires a
   durable project record, that record belongs in
-  `guillermomolina/protos-project-docs`; website source, deployment evidence,
+  `protoslang/protos-project-docs`; website source, deployment evidence,
   and website-local documentation remain in this repository unless separately
   governed.
 
@@ -81,7 +81,7 @@ supported or fallback production path.
 - The public repository owns only portable build/serving/delivery behavior;
   routing, TLS, network names, host paths, credentials, and production
   orchestration remain private deployment concerns.
-- No write authority from the website to `guillermomolina/protos`; upstream
+- No write authority from the website to `protoslang/protos`; upstream
   reads are anonymous and public.
 - The runtime Filesystem grant is restricted to the prepared data directory.
 - There is no playground or code execution of displayed source; any future
@@ -108,7 +108,7 @@ Approved delivery contract:
 - Exact source provenance, Linux amd64, non-root execution, read-only
   application files, no JVM or Node, the repository-scoped `GITHUB_TOKEN`,
   anonymous registry readability and no write authority to
-  `guillermomolina/protos` remain mandatory.
+  `protoslang/protos` remain mandatory.
 
 ## Working rules
 
@@ -128,6 +128,6 @@ Approved delivery contract:
   WEBxxx governance/approval process.
 
 Canonical live coordination for public website content is maintained in
-`guillermomolina/protos-website` Issues. Cross-repository dependencies on
+`protoslang/protos-website` Issues. Cross-repository dependencies on
 canonical Protos sources and architecture remain documented by the owning
 repository's Issues and durable decision records.

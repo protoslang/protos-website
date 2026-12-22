@@ -4,13 +4,13 @@ title: "Protos Language Specification Changelog — 0.1.041–0.1.099"
 
 # Protos Language Specification Changelog — 0.1.041–0.1.099
 
-> **Canonical source:** [`spec/changelog/PROTOS_SPEC_CHANGELOG-0.1.041-0.1.099.md`](https://github.com/guillermomolina/protos/blob/e99b712ecf658a527b1fe82c8beba2c1286d8dc9/spec/changelog/PROTOS_SPEC_CHANGELOG-0.1.041-0.1.099.md) at locked
+> **Canonical source:** [`spec/changelog/PROTOS_SPEC_CHANGELOG-0.1.041-0.1.099.md`](https://github.com/protoslang/protos/blob/e99b712ecf658a527b1fe82c8beba2c1286d8dc9/spec/changelog/PROTOS_SPEC_CHANGELOG-0.1.041-0.1.099.md) at locked
 > revision `e99b712ecf658a527b1fe82c8beba2c1286d8dc9`. The source document's own status and
 > authority declarations apply; this website rendering does not upgrade,
 > downgrade, or redefine them.
 
 
-Archived from [`../PROTOS_SPEC_CHANGELOG.md`](https://github.com/guillermomolina/protos/blob/e99b712ecf658a527b1fe82c8beba2c1286d8dc9/spec/PROTOS_SPEC_CHANGELOG.md).
+Archived from [`../PROTOS_SPEC_CHANGELOG.md`](https://github.com/protoslang/protos/blob/e99b712ecf658a527b1fe82c8beba2c1286d8dc9/spec/PROTOS_SPEC_CHANGELOG.md).
 
 ## [0.1.99] - 2026-09-03
 

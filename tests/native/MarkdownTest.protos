@@ -77,7 +77,7 @@ renderIn: (ctx, source) => {
     Html.render(Markdown.render(source, ctx).node, limits: %{ "maxOutputBytes": 4194304 })
 }
 
-blob: (revision, path) => { "https://github.com/guillermomolina/protos/blob/" + revision + "/" + path }
+blob: (revision, path) => { "https://github.com/protoslang/protos/blob/" + revision + "/" + path }
 
 tests: [
     Test("headings, emphasis, tables and Protos fences", () => {
@@ -157,7 +157,7 @@ tests: [
         // Catalog route with fragment.
         Assertions.require(has(html("[Guide](../docs/guide/intro.md#start)"), "href=\"/docs/document/docs/guide/intro.md#start\""))
         // Exact-revision GitHub link.
-        Assertions.require(has(html("[License](../LICENSE.TXT)"), "https://github.com/guillermomolina/protos/blob/" + catalog.revision + "/LICENSE.TXT"))
+        Assertions.require(has(html("[License](../LICENSE.TXT)"), "https://github.com/protoslang/protos/blob/" + catalog.revision + "/LICENSE.TXT"))
         // Query, escape and percent refused.
         Assertions.require(!has(html("[Q](AGENTS.md?ref=main) [Up](../../../x.md) [P](a%2Fb.md)"), "<a "))
         // Https admitted.

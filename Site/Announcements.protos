@@ -11,10 +11,10 @@ Text: import("./Text.protos")
 Releases: import("./Releases.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-feedUrl: "https://github.com/guillermomolina/protos/discussions/categories/announcements.atom"
-archiveUrl: "https://github.com/guillermomolina/protos/discussions/categories/announcements"
+feedUrl: "https://github.com/protoslang/protos/discussions/categories/announcements.atom"
+archiveUrl: "https://github.com/protoslang/protos/discussions/categories/announcements"
 atom: "http://www.w3.org/2005/Atom"
-discussionPrefix: "https://github.com/guillermomolina/protos/discussions/"
+discussionPrefix: "https://github.com/protoslang/protos/discussions/"
 
 maxFeedEntries: 100
 maxOutputEntries: 20

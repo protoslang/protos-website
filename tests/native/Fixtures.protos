@@ -12,7 +12,7 @@ blobSha: Support.repeat("c", 40)
 
 commit: Support.utf8(Text.join(Array(
     "{\"sha\":\"", revision, "\",",
-    "\"html_url\":\"https://github.com/guillermomolina/protos/commit/", revision, "\",",
+    "\"html_url\":\"https://github.com/protoslang/protos/commit/", revision, "\",",
     "\"commit\":{\"tree\":{\"sha\":\"", treeSha, "\"}}}"
 ), ""))
 
@@ -28,7 +28,7 @@ tree: Support.utf8(Text.join(Array(
 ), ""))
 
 asset: (tag, name) => {
-    "{\"name\":\"" + name + "\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/guillermomolina/protos/releases/download/" + tag + "/" + name + "\",\"digest\":\"sha256:" + Support.repeat("e", 64) + "\"}"
+    "{\"name\":\"" + name + "\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/protoslang/protos/releases/download/" + tag + "/" + name + "\",\"digest\":\"sha256:" + Support.repeat("e", 64) + "\"}"
 }
 
 releaseJson: (version, published, prerelease) => {
@@ -36,7 +36,7 @@ releaseJson: (version, published, prerelease) => {
     native: "protos-" + version + "-native-linux-x86_64.zip"
     portable: "protos-" + version + "-posix-jvm.zip"
     Text.join(Array(
-        "{\"tag_name\":\"", tag, "\",\"html_url\":\"https://github.com/guillermomolina/protos/releases/tag/", tag,
+        "{\"tag_name\":\"", tag, "\",\"html_url\":\"https://github.com/protoslang/protos/releases/tag/", tag,
         "\",\"draft\":false,\"prerelease\":", if(prerelease) { "true" } else { "false" },
         ",\"published_at\":\"", published, "\",\"assets\":[",
         Text.join(Array(asset(tag, native), asset(tag, portable), asset(tag, native + ".sha256"),
@@ -51,8 +51,8 @@ releases: Support.utf8("[" + releaseJson("0.4.1", "2026-10-01T00:00:00Z", true) 
 
 atom: Support.utf8(Text.join(Array(
     "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\">",
-    "<entry><title>Older</title><link rel=\"alternate\" href=\"https://github.com/guillermomolina/protos/discussions/1\"/><published>2026-09-01T10:00:00+00:00</published><content>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</content></entry>",
-    "<entry><title>Newer</title><link href=\"https://github.com/guillermomolina/protos/discussions/2\"/><published>2026-10-01T10:00:00Z</published></entry>",
+    "<entry><title>Older</title><link rel=\"alternate\" href=\"https://github.com/protoslang/protos/discussions/1\"/><published>2026-09-01T10:00:00+00:00</published><content>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</content></entry>",
+    "<entry><title>Newer</title><link href=\"https://github.com/protoslang/protos/discussions/2\"/><published>2026-10-01T10:00:00Z</published></entry>",
     "<entry><title>Foreign</title><link href=\"https://evil.example/discussions/3\"/><published>2026-10-02T10:00:00Z</published></entry>",
     "</feed>"
 ), ""))
@@ -60,7 +60,7 @@ atom: Support.utf8(Text.join(Array(
 issue: (number, pullRequest) => {
     n: Text.decimal(number)
     suffix: if(pullRequest) { ",\"pull_request\":{}" } else { "" }
-    "{\"number\":" + n + ",\"state\":\"open\",\"title\":\"Issue " + n + "\",\"updated_at\":\"2026-11-01T00:00:00Z\",\"html_url\":\"https://github.com/guillermomolina/protos/issues/" + n + "\"" + suffix + "}"
+    "{\"number\":" + n + ",\"state\":\"open\",\"title\":\"Issue " + n + "\",\"updated_at\":\"2026-11-01T00:00:00Z\",\"html_url\":\"https://github.com/protoslang/protos/issues/" + n + "\"" + suffix + "}"
 }
 
 issues: Support.utf8("[" + issue(1, false) + "," + issue(2, true) + "," + issue(3, false) + "]")
@@ -68,7 +68,7 @@ issues: Support.utf8("[" + issue(1, false) + "," + issue(2, true) + "," + issue(
 run: (id, status, conclusion) => {
     n: Text.decimal(id)
     c: if(conclusion == null) { "null" } else { "\"" + conclusion + "\"" }
-    "{\"id\":" + n + ",\"name\":\"CI\",\"created_at\":\"2026-11-01T00:00:00Z\",\"html_url\":\"https://github.com/guillermomolina/protos/actions/runs/" + n + "\",\"status\":\"" + status + "\",\"conclusion\":" + c + ",\"head_branch\":\"main\",\"head_sha\":\"" + Support.repeat("a", 40) + "\"}"
+    "{\"id\":" + n + ",\"name\":\"CI\",\"created_at\":\"2026-11-01T00:00:00Z\",\"html_url\":\"https://github.com/protoslang/protos/actions/runs/" + n + "\",\"status\":\"" + status + "\",\"conclusion\":" + c + ",\"head_branch\":\"main\",\"head_sha\":\"" + Support.repeat("a", 40) + "\"}"
 }
 
 actions: (runs) => { Support.utf8("{\"total_count\":100,\"workflow_runs\":[" + Text.join(runs, ",") + "]}") }
@@ -81,7 +81,7 @@ d064Revision: Support.repeat("1", 40)
 d064Document: (sourceRevision) => {
     Support.utf8(Text.join(Array(
         "{\"format\":{\"name\":\"protos-documentation\",\"major\":1,\"minor\":0},",
-        "\"provenance\":{\"kind\":\"repositoryRevision\",\"repository\":\"guillermomolina/protos\",\"revision\":\"", sourceRevision, "\"},",
+        "\"provenance\":{\"kind\":\"repositoryRevision\",\"repository\":\"protoslang/protos\",\"revision\":\"", sourceRevision, "\"},",
         "\"modules\":[{\"identity\":{\"kind\":\"std\",\"name\":\"std:uri\"},\"documentation\":null,",
         "\"source\":{\"path\":\"protos/lib/uri/module.protos\",\"range\":{\"start\":{\"line\":1,\"column\":1},\"end\":{\"line\":9,\"column\":1}}}}],",
         "\"symbols\":[{\"identity\":{\"module\":{\"kind\":\"std\",\"name\":\"std:uri\"},\"slot\":\"parse\"},\"documentation\":null,",
@@ -98,7 +98,7 @@ d064Manifest: (contentHex, size, layerCount, artifact, sourceRevision) => {
         "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"artifactType\":\"", artifact, "\",",
         "\"config\":{\"mediaType\":\"application/vnd.oci.empty.v1+json\",\"digest\":\"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"size\":2},",
         "\"layers\":[", layers, "],",
-        "\"annotations\":{\"org.opencontainers.image.revision\":\"", sourceRevision, "\",\"org.opencontainers.image.source\":\"https://github.com/guillermomolina/protos\"}}"
+        "\"annotations\":{\"org.opencontainers.image.revision\":\"", sourceRevision, "\",\"org.opencontainers.image.source\":\"https://github.com/protoslang/protos\"}}"
     ), ""))
 }
 
@@ -132,6 +132,6 @@ lockJson: (lock) => {
 }
 
 d064Index: (active, locks) => {
-    Support.utf8("{\"schemaVersion\":1,\"kind\":\"protos-d064-publications\",\"repository\":\"guillermomolina/protos\",\"activeRevision\":\"" +
+    Support.utf8("{\"schemaVersion\":1,\"kind\":\"protos-d064-publications\",\"repository\":\"protoslang/protos\",\"activeRevision\":\"" +
         active + "\",\"publications\":[" + Text.join(Arrays.map(locks, (lock) => { lockJson(lock) }), ",") + "]}")
 }

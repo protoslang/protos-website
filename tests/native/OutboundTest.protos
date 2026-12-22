@@ -68,8 +68,8 @@ coordinator: (timing) => {
     )
 }
 
-restUrl: "https://api.github.com/repos/guillermomolina/protos/commits/main"
-rawUrl: "https://raw.githubusercontent.com/guillermomolina/protos/" + Support.repeat("a", 40) + "/spec/A.md"
+restUrl: "https://api.github.com/repos/protoslang/protos/commits/main"
+rawUrl: "https://raw.githubusercontent.com/protoslang/protos/" + Support.repeat("a", 40) + "/spec/A.md"
 
 ok: () => { Support.response(200, Array(), Support.utf8("{}")) }
 
@@ -180,7 +180,7 @@ tests: [
         // Other repository.
         Assertions.require(!Upstreams.allowedUrl("https://api.github.com/repos/other/repo/commits/main"))
         // Prefix confusion.
-        Assertions.require(!Upstreams.allowedUrl("https://raw.githubusercontent.com/guillermomolina/protos-evil/x"))
+        Assertions.require(!Upstreams.allowedUrl("https://raw.githubusercontent.com/protoslang/protos-evil/x"))
         // No loopback fixture upstream in production.
         Assertions.require(!Upstreams.allowedUrl("http://127.0.0.1:18181/ok"))
         // Raw is not REST.

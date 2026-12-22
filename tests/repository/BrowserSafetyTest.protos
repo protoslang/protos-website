@@ -88,7 +88,7 @@ tests: [
     Test("community links", (environment) => {
         body: R.readText(environment.filesystem, "assets/shell/body-end.html")
         for(link in Array(
-            "https://github.com/guillermomolina/protos",
+            "https://github.com/protoslang/protos",
             "https://www.reddit.com/r/Protos/",
             "https://x.com/ProtosLang"
         )) {

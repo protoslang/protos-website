@@ -70,7 +70,7 @@ requireDocumentPage: (result) => {
     // Exact source revision provenance and source path.
     Assertions.require(Text.contains(text, revision))
     Assertions.require(Text.contains(text,
-        "https://github.com/guillermomolina/protos/blob/" + revision + "/" + Fixtures.documentPath))
+        "https://github.com/protoslang/protos/blob/" + revision + "/" + Fixtures.documentPath))
     Assertions.require(Text.contains(text, "PERFORMANCE.md"))
     // Expected document markers.
     Assertions.require(Text.contains(text, Fixtures.markerBegin))

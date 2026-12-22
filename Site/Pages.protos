@@ -16,10 +16,10 @@ Highlighting: import("./Highlighting.protos")
 Render: import("./Render.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-repository: "https://github.com/guillermomolina/protos"
+repository: "https://github.com/protoslang/protos"
 releasesPage: repository + "/releases"
-announcementsArchive: "https://github.com/guillermomolina/protos/discussions/categories/announcements"
-installerUrl: "https://raw.githubusercontent.com/guillermomolina/protos/main/dist/install.sh"
+announcementsArchive: "https://github.com/protoslang/protos/discussions/categories/announcements"
+installerUrl: "https://raw.githubusercontent.com/protoslang/protos/main/dist/install.sh"
 siteDescription: "Protos is an experimental prototype-based programming language built from a small set of composable mechanisms."
 
 nativeFirstRun: Text.join(Array(
@@ -379,7 +379,7 @@ editorial: (source, path, catalog, revision) => {
 provenance: (catalog, entry, state) => {
     stale: if(state == "stale") { " · cached snapshot" } else { "" }
     el("dl", "provenance",
-        Html.element("dt", "Repository"), Html.element("dd", external(repository, "guillermomolina/protos")),
+        Html.element("dt", "Repository"), Html.element("dd", external(repository, "protoslang/protos")),
         Html.element("dt", "Commit"), Html.element("dd", Html.element("code", %{ "data-doc-revision": catalog.revision }, catalog.revision), stale),
         Html.element("dt", "Tree"), Html.element("dd", Html.element("code", catalog.treeSha)),
         Html.element("dt", "Blob"), Html.element("dd", Html.element("code", entry.blobSha)),
@@ -473,7 +473,7 @@ catalogPage: (catalog, state, familyName, filter) => {
             "data-doc-filter-slot": if(filter == null) { "" } else { filter }
         }),
         entryList(selected),
-        el("p", "doc-footer", "Source authority: ", external(repository, "guillermomolina/protos"), "."))
+        el("p", "doc-footer", "Source authority: ", external(repository, "protoslang/protos"), "."))
     // Only the unfiltered catalog is a canonical indexable representation.
     docPage("Live development docs — Protos", "Exact-revision catalog of canonical Protos documentation.",
         "/docs/live/", familyName == "all" && filter == null, "/docs/live/", article, Array())

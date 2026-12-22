@@ -57,7 +57,7 @@ RUN echo "${NATIVE_DIST_SHA256}  /tmp/protos-native.zip" | sha256sum -c - \
     && grep -Fx "implementation_version=${NATIVE_DIST_VERSION}" "$bundle/SOURCE.txt" \
     && grep -Fx "source_revision=${NATIVE_DIST_SOURCE_REVISION}" "$bundle/SOURCE.txt" \
     && grep -Fx "source_dirty=false" "$bundle/SOURCE.txt" \
-    && grep -Fx "source_repository=https://github.com/guillermomolina/protos" "$bundle/SOURCE.txt" \
+    && grep -Fx "source_repository=https://github.com/protoslang/protos" "$bundle/SOURCE.txt" \
     && case "${NATIVE_DIST_VERSION}" in \
          *-SNAPSHOT) kind=development-native-distribution \
            && grep -Fx "public_release=false" "$bundle/SOURCE.txt" ;; \

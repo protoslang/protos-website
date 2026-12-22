@@ -62,7 +62,7 @@ jobs:
           for name in expected - {"schemaVersion"}:
               if not isinstance(lock[name], str) or not lock[name]:
                   fail(f"{name} must be a non-empty string")
-          if lock["repository"] != "guillermomolina/protos":
+          if lock["repository"] != "protoslang/protos":
               fail("unexpected repository")
           number = r"(0|[1-9][0-9]*)"
           if not re.fullmatch(rf"{number}\.{number}\.{number}-SNAPSHOT", lock["runtimeVersion"]):
@@ -75,7 +75,7 @@ jobs:
           for name in ("builderImage", "baseImage", "unpackImage"):
               if not re.fullmatch(pinned, lock[name]):
                   fail(f"{name} must be pinned by a full lowercase sha256 digest")
-          if not lock["builderImage"].startswith("ghcr.io/guillermomolina/protos-ci@sha256:"):
+          if not lock["builderImage"].startswith("ghcr.io/protoslang/protos-ci@sha256:"):
               fail("builderImage must be the Protos CI builder")
 
           print(f"repository={lock['repository']}")
@@ -89,7 +89,7 @@ jobs:
       - name: Checkout the locked Protos source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          repository: guillermomolina/protos
+          repository: protoslang/protos
           ref: ${{ steps.lock.outputs.revision }}
           path: .ci-protos
           persist-credentials: false
@@ -187,7 +187,7 @@ jobs:
           require "$source_txt" "implementation_version=${VERSION}" SOURCE.txt
           require "$source_txt" "source_revision=${REVISION}" SOURCE.txt
           require "$source_txt" "source_dirty=false" SOURCE.txt
-          require "$source_txt" "source_repository=https://github.com/guillermomolina/protos" SOURCE.txt
+          require "$source_txt" "source_repository=https://github.com/protoslang/protos" SOURCE.txt
           require "$runtime_txt" "artifact_kind=development-native-distribution" RUNTIME.txt
           require "$runtime_txt" "distribution_format=protos-native-image-posix-v1" RUNTIME.txt
           require "$runtime_txt" "native_runtime_kind=graalvm-native-image-truffle" RUNTIME.txt

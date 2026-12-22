@@ -58,7 +58,7 @@ stem: (index) => { stems[index.mod(stems.size())] }
 //   tree item: 201 + path
 //   envelope:  189, plus one comma between items
 
-apiBase: "https://api.github.com/repos/guillermomolina/protos"
+apiBase: "https://api.github.com/repos/protoslang/protos"
 
 blobItem: (path, mode, sha, size) => {
     Text.join(Array(
@@ -253,7 +253,7 @@ tree: (name) => {
         treeSha: treeSha
         commit: Encoding.UTF8.encode(Text.join(Array(
             "{\"sha\":\"", revision, "\",",
-            "\"html_url\":\"https://github.com/guillermomolina/protos/commit/", revision, "\",",
+            "\"html_url\":\"https://github.com/protoslang/protos/commit/", revision, "\",",
             "\"commit\":{\"tree\":{\"sha\":\"", treeSha, "\"}}}"
         ), ""))
         bytes: Encoding.UTF8.encode(body)

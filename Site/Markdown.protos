@@ -14,7 +14,7 @@ Text: import("./Text.protos")
 Highlighting: import("./Highlighting.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-github: "https://github.com/guillermomolina/protos"
+github: "https://github.com/protoslang/protos"
 // Private resolution base; never emitted.
 repositoryBase: "https://repository.invalid/"
 

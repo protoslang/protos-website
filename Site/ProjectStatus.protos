@@ -8,10 +8,10 @@ Text: import("./Text.protos")
 Releases: import("./Releases.protos")
 Acc: import("./ArrayAccumulator.protos")
 
-project: "https://github.com/guillermomolina/protos"
+project: "https://github.com/protoslang/protos"
 
-issuesEndpoint: "https://api.github.com/repos/guillermomolina/protos/issues?state=open&sort=updated&direction=desc&per_page=30"
-actionsEndpoint: "https://api.github.com/repos/guillermomolina/protos/actions/runs?per_page=10"
+issuesEndpoint: "https://api.github.com/repos/protoslang/protos/issues?state=open&sort=updated&direction=desc&per_page=30"
+actionsEndpoint: "https://api.github.com/repos/protoslang/protos/actions/runs?per_page=10"
 
 maxIssuesSource: 30
 maxRunsSource: 10
