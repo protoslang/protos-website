@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "repository": "protoslang/protos",
-  "runtimeVersion": "0.4.317-SNAPSHOT",
-  "sourceRevision": "3ce82af2e61bcd59bc605363c0516e2c2c064b4c",
+  "runtimeVersion": "0.4.322-SNAPSHOT",
+  "sourceRevision": "73f01ec3c16268fc47751c3a31bea4c031b0b12a",
   "platform": "linux/amd64",
   "builderImage": "ghcr.io/protoslang/protos-ci@sha256:9b409221c6f08424e00fa60fd2538acb8b1fc62a7de6439504f73ffdcb698b0c",
   "baseImage": "docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
