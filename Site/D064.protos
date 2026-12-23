@@ -15,6 +15,10 @@ Upstreams: import("./Upstreams.protos")
 Acc: import("./ArrayAccumulator.protos")
 
 repository: "protoslang/protos"
+// Published artifacts are immutable. Those built before the repository moved
+// to protoslang record its former owner; both names identify the same
+// repository, and the locked digests still authenticate the exact bytes.
+formerRepository: "guillermomolina/protos"
 indexUrl: "https://raw.githubusercontent.com/protoslang/protos-website/main/protos-d064-publications.json"
 tokenUrl: "https://ghcr.io/token?scope=repository%3Aprotoslang%2Fprotos-stdlib-documentation%3Apull&service=ghcr.io"
 registry: "https://ghcr.io/v2/protoslang/protos-stdlib-documentation"
@@ -28,6 +32,12 @@ emptyDigest: "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61ca
 
 maxPublications: 128
 maxRedirectCharacters: 8192
+
+isSourceRepository: (value) => { value == repository || value == formerRepository }
+
+isSourceUrl: (value) => {
+    value == "https://github.com/" + repository || value == "https://github.com/" + formerRepository
+}
 
 sha256Hex: (bytes) => { Text.sha256Hex(bytes) }
 
@@ -164,7 +174,7 @@ admitManifest: (lock, bytes) => {
     }
     annotations: Json.field(manifest, "annotations")
     if(Json.stringField(annotations, "org.opencontainers.image.revision") != lock.sourceRevision ||
-        Json.stringField(annotations, "org.opencontainers.image.source") != "https://github.com/" + repository) {
+        !isSourceUrl(Json.stringField(annotations, "org.opencontainers.image.source"))) {
         ^refuse("manifest-provenance")
     }
     {
@@ -189,7 +199,7 @@ admitDocument: (admission, bytes) => {
     if(Json.stringField(format, "name") != "protos-documentation" ||
         Json.integerField(format, "major", 1, 1) != 1 ||
         Json.stringField(provenance, "kind") != "repositoryRevision" ||
-        Json.stringField(provenance, "repository") != repository ||
+        !isSourceRepository(Json.stringField(provenance, "repository")) ||
         Json.stringField(provenance, "revision") != lock.sourceRevision) {
         ^refuse("document-provenance")
     }

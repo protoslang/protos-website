@@ -78,10 +78,12 @@ actions: (runs) => { Support.utf8("{\"total_count\":100,\"workflow_runs\":[" + T
 
 d064Revision: Support.repeat("1", 40)
 
-d064Document: (sourceRevision) => {
+d064Document: (sourceRevision) => { d064DocumentFrom("protoslang/protos", sourceRevision) }
+
+d064DocumentFrom: (repository, sourceRevision) => {
     Support.utf8(Text.join(Array(
         "{\"format\":{\"name\":\"protos-documentation\",\"major\":1,\"minor\":0},",
-        "\"provenance\":{\"kind\":\"repositoryRevision\",\"repository\":\"protoslang/protos\",\"revision\":\"", sourceRevision, "\"},",
+        "\"provenance\":{\"kind\":\"repositoryRevision\",\"repository\":\"", repository, "\",\"revision\":\"", sourceRevision, "\"},",
         "\"modules\":[{\"identity\":{\"kind\":\"std\",\"name\":\"std:uri\"},\"documentation\":null,",
         "\"source\":{\"path\":\"protos/lib/uri/module.protos\",\"range\":{\"start\":{\"line\":1,\"column\":1},\"end\":{\"line\":9,\"column\":1}}}}],",
         "\"symbols\":[{\"identity\":{\"module\":{\"kind\":\"std\",\"name\":\"std:uri\"},\"slot\":\"parse\"},\"documentation\":null,",
@@ -92,13 +94,17 @@ d064Document: (sourceRevision) => {
 }
 
 d064Manifest: (contentHex, size, layerCount, artifact, sourceRevision) => {
+    d064ManifestFrom("protoslang/protos", contentHex, size, layerCount, artifact, sourceRevision)
+}
+
+d064ManifestFrom: (repository, contentHex, size, layerCount, artifact, sourceRevision) => {
     layer: "{\"mediaType\":\"application/vnd.protos.stdlib-documentation.v1+json\",\"digest\":\"sha256:" + contentHex + "\",\"size\":" + Text.decimal(size) + "}"
     layers: if(layerCount == 1) { layer } else { layer + "," + layer }
     Support.utf8(Text.join(Array(
         "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"artifactType\":\"", artifact, "\",",
         "\"config\":{\"mediaType\":\"application/vnd.oci.empty.v1+json\",\"digest\":\"sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"size\":2},",
         "\"layers\":[", layers, "],",
-        "\"annotations\":{\"org.opencontainers.image.revision\":\"", sourceRevision, "\",\"org.opencontainers.image.source\":\"https://github.com/protoslang/protos\"}}"
+        "\"annotations\":{\"org.opencontainers.image.revision\":\"", sourceRevision, "\",\"org.opencontainers.image.source\":\"https://github.com/", repository, "\"}}"
     ), ""))
 }
 
@@ -114,10 +120,12 @@ lockFor: (manifest, contentHex) => {
     }
 }
 
-d064: () => {
-    document: d064Document(d064Revision)
+d064: () => { d064From("protoslang/protos") }
+
+d064From: (repository) => {
+    document: d064DocumentFrom(repository, d064Revision)
     contentHex: Text.sha256Hex(document)
-    manifest: d064Manifest(contentHex, document.size(), 1, artifactType, d064Revision)
+    manifest: d064ManifestFrom(repository, contentHex, document.size(), 1, artifactType, d064Revision)
     {
         document: document
         contentHex: contentHex

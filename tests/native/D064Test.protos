@@ -184,6 +184,27 @@ tests: [
         // Wrong content digest / provenance.
         Assertions.require(!D064.admitDocument(admission, foreign).ok)
     }),
+    Test("source repository admission across the owner transfer", () => {
+        former: F.d064From("guillermomolina/protos")
+        admitted: D064.admitManifest(former.lock, former.manifest)
+        // Artifacts published before the transfer stay admissible.
+        Assertions.require(admitted.ok)
+        Assertions.require(D064.admitDocument(admitted.admission, former.document).ok)
+
+        foreign: F.d064From("someone/protos")
+        // Any other manifest source is refused.
+        Assertions.require(
+            D064.admitManifest(foreign.lock, foreign.manifest).reason ==
+                "manifest-provenance"
+        )
+        // A foreign document is refused even behind an accepted manifest.
+        mixed: F.d064Manifest(foreign.contentHex, foreign.document.size(), 1, F.artifactType, F.d064Revision)
+        lock: F.lockFor(mixed, foreign.contentHex)
+        Assertions.require(
+            D064.admitDocument(D064.admitManifest(lock, mixed).admission, foreign.document).reason ==
+                "document-provenance"
+        )
+    }),
     Test("redirect and token policy", () => {
         // CDN.
         Assertions.require(D064.allowedRedirect(cdn + "?sig=1"))
