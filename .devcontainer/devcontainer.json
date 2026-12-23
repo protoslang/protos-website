@@ -1,0 +1,28 @@
+{
+  "name": "Protos Website",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspaces/protos-website",
+  // Docker:
+  // "runArgs": ["--userns=host"],
+  // Podman rootless:
+  "runArgs": ["--userns=keep-id:uid=1000,gid=1000"],
+  "remoteUser": "node",
+  "updateRemoteUserUID": false,
+  "mounts": [
+    "source=protos-website-devcontainer-node_modules,target=/workspaces/protos-website/node_modules,type=volume",
+    "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind",
+    "source=${localEnv:HOME}/.claude.json,target=/home/node/.claude.json,type=bind"
+  ],
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "astro-build.astro-vscode",
+        "anthropic.claude-code"
+      ]
+    }
+  }
+}

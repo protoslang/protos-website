@@ -3,17 +3,8 @@ tmp
 node_modules
 .astro
 dist
-# Only the prepared runtime data is admitted from .prepared/.
-.prepared/*
-!.prepared/data
-# Development-only test sources, fixtures and support (never in the image).
-tests.toml
-tests/native
-tests/repository
-tests/performance
-tests/support
-tests/fixtures
-__pycache__
-*.pyc
-# Temporary Protos source checkout used by the image workflow.
-.ci-protos
+.protos-source
+.protos-source.*
+npm-debug.log*
+src/content/docs/community/news
+src/generated/protos-news.json
