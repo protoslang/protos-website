@@ -176,7 +176,8 @@ protos run --allow-network --allow-resolver --allow-timing --allow-clock \
 ```
 
 Readiness (`PROTOS_WEBSITE_READY` and `GET /healthz`) depends only on local
-hosting and fixed assets, never on GitHub. Static pages stay available when
+hosting and fixed assets, never on GitHub. Once ready, the service starts
+loading the catalog without waiting for a visitor. Static pages stay available when
 upstreams are unavailable; upstream-dependent pages answer 503.
 
 ## Tests

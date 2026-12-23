@@ -145,6 +145,71 @@ tests: [
         // Entries retained.
         Assertions.require(second.payload.catalog.entries.size() == 2)
     }),
+    Test("startup preload never waits and shares one refresh", () => {
+        capabilities: {
+            network: null
+            resolver: null
+            timing: { monotonicNanoseconds: () => { 0 } }
+            clock: null
+            filesystem: null
+        }
+
+        service: Service.make(capabilities, null, (line) => { null })
+
+        service.upstreams = {
+            get: (url, headers, maximum) => {
+                if(url == Catalog.commitEndpoint) {
+                    ^Support.got(200, Array(), F.commit)
+                }
+                Support.got(200, Array(), F.tree)
+            }
+        }
+
+        scheduled: 0
+        waits: 0
+        scheduledKey: null
+        scheduledGeneration: null
+
+        service.scheduleRefresh = (key, generation) => {
+            scheduled = scheduled + 1
+            scheduledKey = key
+            scheduledGeneration = generation
+            {
+                value: () => {
+                    waits = waits + 1
+                    null
+                }
+            }
+        }
+
+        service.preloadCatalog()
+        // Only the catalog is scheduled.
+        Assertions.require(scheduled == 1)
+        Assertions.require(scheduledKey == "catalog")
+        Assertions.require(service.inFlight.size() == 1)
+
+        // An early optional request joins the pending refresh.
+        Assertions.require(service.catalog(null, false).status == "unavailable")
+        Assertions.require(scheduled == 1)
+        // The refresh result is never awaited.
+        Assertions.require(waits == 0)
+
+        Assertions.require(service.runRefresh(scheduledKey, scheduledGeneration).ok)
+        loaded: service.catalog(null)
+        // The first request after completion is a cache hit.
+        Assertions.require(loaded.status == "ok")
+        Assertions.require(loaded.label == "HIT")
+        Assertions.require(loaded.revision == F.revision)
+        Assertions.require(scheduled == 1)
+
+        failing: Service.make(capabilities, null, (line) => { null })
+        failing.scheduleRefresh = (key, generation) => {
+            Error { message: "scheduling refused" }.signal()
+        }
+        // A scheduling failure never escapes startup.
+        Assertions.require(failing.preloadCatalog() == null)
+        Assertions.require(failing.inFlight.size() == 0)
+    }),
     Test("commit fixture normalization", () => {
         // Snapshot.
         Assertions.require(snapshot != null)

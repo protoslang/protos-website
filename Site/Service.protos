@@ -142,6 +142,15 @@ make: (capabilities, handlerRef, output) => {
             // Readiness covers local hosting and fixed assets only.
             this.ready = true
             this.report("PROTOS_WEBSITE_READY http://" + loaded.listen.address + ":" + Text.decimal(loaded.listen.port) + "/")
+            this.preloadCatalog()
+            null
+        }
+
+        // Starts the first catalog refresh without waiting for it, so the
+        // first visitor does not have to trigger it. Readiness never depends
+        // on the outcome; early requests join the same refresh.
+        preloadCatalog: () => {
+            Error.handle(() => { this.obtain("catalog", null, false) }, (error) => { null })
             null
         }
 
