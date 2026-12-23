@@ -54,9 +54,9 @@ stem: (index) => { stems[index.mod(stems.size())] }
 //
 // Item templates follow the GitHub recursive tree response. Byte lengths of
 // the fixed template parts (all ASCII):
-//   blob item: 209 + path + decimal(size)
-//   tree item: 201 + path
-//   envelope:  189, plus one comma between items
+//   blob item: 204 + path + decimal(size)
+//   tree item: 196 + path
+//   envelope:  184, plus one comma between items
 
 apiBase: "https://api.github.com/repos/protoslang/protos"
 
@@ -216,7 +216,7 @@ tree: (name) => {
 
     items: Acc.create()
     texts: Acc.create()
-    expected: 189
+    expected: 184
     for(doc in docs) {
         Acc.append(items, {
             path: doc.path
@@ -226,16 +226,16 @@ tree: (name) => {
             size: doc.size
         })
         Acc.append(texts, blobItem(doc.path, "100644", doc.sha, doc.size))
-        expected = expected + 209 + doc.path.size() + Text.decimal(doc.size).size()
+        expected = expected + 204 + doc.path.size() + Text.decimal(doc.size).size()
     }
     for(other in rest) {
         Acc.append(items, other)
         if(other.type == "tree") {
             Acc.append(texts, treeItem(other.path, other.sha))
-            expected = expected + 201 + other.path.size()
+            expected = expected + 196 + other.path.size()
         } else {
             Acc.append(texts, blobItem(other.path, other.mode, other.sha, other.size))
-            expected = expected + 209 + other.path.size() + Text.decimal(other.size).size()
+            expected = expected + 204 + other.path.size() + Text.decimal(other.size).size()
         }
     }
     count: Acc.size(texts)
