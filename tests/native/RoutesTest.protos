@@ -479,6 +479,29 @@ tests: [
             )
         )
     }),
+    Test("homepage installation commands", () => {
+        dispatch: fixtureDispatcher(fixtureService())
+        page: dispatch(requestFor("/"))
+        Assertions.require(page.status == 200)
+        body: Text.decodeUtf8(page.body)
+
+        for(expected in Array(
+            // Copy button source and target.
+            "data-first-run=\"native\"",
+            "data-copy-toolbar=\"native\"",
+            "\nsh protos-install.sh\n",
+            // Explicit Portable installation.
+            "\nsh protos-install.sh --inspect --portable\n",
+            "\nsh protos-install.sh --portable<",
+            "00-try-protos.md#option-3-portable-posixjvm-distribution",
+            // Manual alternative.
+            "data-live-release=\"portableArchive\"",
+            "data-live-release=\"portableChecksum\""
+        )) {
+            Assertions.require(Text.contains(body, expected))
+        }
+        Assertions.require(!Text.contains(body, "not Portable JVM"))
+    }),
     Test("complete dynamic APIs with unavailable upstreams", () => {
         service: fixtureService()
         service.load = (key, generation) => {

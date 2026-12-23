@@ -12,8 +12,14 @@ is also sourced from current `main`.
 
 For a current Linux installation, follow the official Native Image installer in
 the canonical first-run guide. The installed native runtime requires no JDK or
-Maven. Other distribution types and requirements are documented at the same
-live source; do not use historical static release instructions.
+Maven.
+
+The same installer can install the Portable JVM distribution, but only when you
+request it with `--portable`. It requires the exact external GraalVM reported by
+`--inspect --portable`, both to install and to run Protos; the installer never
+installs Java. See the [Portable JVM instructions](/docs/document/docs/guide/00-try-protos.md#option-3-portable-posixjvm-distribution)
+for installation, switching, rollback and removal. Do not use historical static
+release instructions.
 
 The website does not install software or independently publish a release.
 Published binaries and checksums come from

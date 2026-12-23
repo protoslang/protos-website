@@ -29,6 +29,14 @@ nativeFirstRun: Text.join(Array(
     "\"$HOME/.local/bin/protos\" -e 'print(\"Hello, Protos!\")'"
 ), "\n")
 
+portableInstall: Text.join(Array(
+    "curl -fsSLo protos-install.sh '" + installerUrl + "'",
+    "sh protos-install.sh --inspect --portable",
+    "export JAVA_HOME=/path/to/that/graalvm",
+    "sh protos-install.sh --portable"
+), "\n")
+portableGuide: "/docs/document/docs/guide/00-try-protos.md#option-3-portable-posixjvm-distribution"
+
 a: (href, ...children) => { Html.a(%{ "href": href }, ...children) }
 external: (href, ...children) => {
     Html.a(%{
@@ -262,7 +270,7 @@ home: (live) => {
         el("div", "quickstart-heading",
             el("p", "eyebrow", "Your first program"),
             Html.element("h2", %{ "id": "try-title" }, "Try Protos."),
-            Html.p("Use the official Protos installer to select, verify and install a compatible published Native prerelease from GitHub."),
+            Html.p("Use the official Protos installer to select, verify and install a compatible published prerelease from GitHub. It installs Native unless you explicitly ask for Portable JVM."),
             Html.p("Download the installer with curl; it checks its required system tools and platform compatibility before installation.")),
         el("div", "quickstart-grid",
             el("article", "quickstart-card",
@@ -282,16 +290,19 @@ home: (live) => {
                 })),
                 el("pre", "quickstart-terminal", Html.element("code", %{ "data-first-run": "native" }, nativeFirstRun))),
             el("article", "quickstart-card",
-                Html.element("h3", "Portable JVM — compatibility fallback"),
-                Html.p("Requires the supported external GraalVM/JDK. Java is not bundled. Check the current release notes."),
+                Html.element("h3", "Portable JVM — explicit option"),
+                Html.p("Requires the exact external GraalVM reported by ", Html.element("code", "--inspect --portable"),
+                    ", both to install and to run Protos. The installer never installs Java and never selects Portable automatically."),
                 el("p", "quickstart-links",
                     releaseLink(release, "portableArchive", "Download ZIP", null),
                     releaseLink(release, "portableChecksum", "SHA-256", null)),
-                Html.p("The official ", Html.element("code", "install.sh"), " installs Native, not Portable JVM. For this manual alternative, download the ZIP and its adjacent SHA-256 file from the same release using the links above. Verify the ZIP with ",
-                    Html.element("code", "sha256sum -c"), ", then extract it with ", Html.element("code", "unzip"), "."),
-                Html.p("Set ", Html.element("code", "JAVA_HOME"), " to your supported GraalVM/JDK, or select that runtime using ",
-                    Html.element("code", "PROTOS_JAVA"), " or ", Html.element("code", "PATH"), ". The launcher checks ",
-                    Html.element("code", "RUNTIME.txt"), "."))),
+                el("div", "quickstart-toolbar", Html.element("span", "Terminal")),
+                el("pre", "quickstart-terminal", Html.element("code", portableInstall)),
+                Html.p("Set ", Html.element("code", "JAVA_HOME"), " to the GraalVM shown as ",
+                    Html.element("code", "JAVA_DISTRIBUTION"), " before installing. See the guide for ",
+                    a(portableGuide, "switching, rollback and removal"), "."),
+                Html.p("To install manually instead, download the ZIP and its SHA-256 file above, verify with ",
+                    Html.element("code", "sha256sum -c"), " and extract with ", Html.element("code", "unzip"), "."))),
         el("p", "quickstart-next", "For VS Code, Dev Containers and further examples, ", a("/docs/live/", "explore the documentation"), ".")))
 
     thesis: Html.element("section", %{
