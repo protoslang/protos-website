@@ -15,7 +15,7 @@ const ROOTS = {
 };
 
 const MAX_TREE_ITEMS = 8192;
-const MAX_CATALOG_ENTRIES = 512;
+const MAX_CATALOG_ENTRIES = 1024;
 const MAX_UPSTREAM_CHARS = 2 * 1024 * 1024;
 
 function treeUrl(sha, recursive) {

@@ -7,7 +7,7 @@ const REPOSITORY = 'protoslang/protos';
 const RAW = `https://raw.githubusercontent.com/${REPOSITORY}`;
 const SHA = /^[0-9a-f]{40}$/;
 
-const MAX_CATALOG_ENTRIES = 512;
+const MAX_CATALOG_ENTRIES = 1024;
 const MAX_DOCUMENT_BYTES = 131072;
 const MAX_SOURCE_CHARS = 131072;
 

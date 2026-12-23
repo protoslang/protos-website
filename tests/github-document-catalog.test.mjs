@@ -244,12 +244,12 @@ test('GitHub errors do not create a partial catalog', async () => {
   );
 });
 
-test('catalog cannot exceed 512 admitted documents', async () => {
+test('catalog cannot exceed 1024 admitted documents', async () => {
   const values = fixtures();
 
   values[endpoint(sha('1'), true)].tree =
     Array.from(
-      { length: 513 },
+      { length: 1025 },
       (_, index) => file(`document-${index}.md`),
     );
 

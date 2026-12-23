@@ -279,7 +279,7 @@ test('document memory is separate and bounded', () => {
   assert.equal(
     count(
       nginx,
-      'js_shared_dict_zone zone=protos_content:2m timeout=24h;',
+      'js_shared_dict_zone zone=protos_content:8m timeout=24h;',
     ),
     1,
   );

@@ -42,7 +42,7 @@ test('uses pinned official NGINX njs-capable image', () => {
 test('uses shared cache and verified HTTPS', () => {
   assert.match(
     config,
-    /js_shared_dict_zone zone=protos_content:2m timeout=24h;/,
+    /js_shared_dict_zone zone=protos_content:8m timeout=24h;/,
   );
 
   assert.match(

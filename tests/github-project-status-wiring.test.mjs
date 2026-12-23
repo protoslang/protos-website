@@ -55,7 +55,7 @@ test('Actions route retains fixed TLS and GET-only policy', () => {
 test('both project routes use the existing shared cache', () => {
   assert.match(
     nginx,
-    /js_shared_dict_zone zone=protos_content:2m timeout=24h;/,
+    /js_shared_dict_zone zone=protos_content:8m timeout=24h;/,
   );
 });
 

@@ -1,6 +1,6 @@
 # WEB011-B: shared read-only GitHub content cache.
 # This file is included in nginx's http context.
-js_shared_dict_zone zone=protos_content:2m timeout=24h;
+js_shared_dict_zone zone=protos_content:8m timeout=24h;
 js_shared_dict_zone zone=protos_documents:8m timeout=24h evict;
 js_import release from /etc/nginx/njs/github-release.js;
 js_import news from /etc/nginx/njs/github-announcements.js;

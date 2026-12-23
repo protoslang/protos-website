@@ -11,7 +11,7 @@ const BACKOFF_MS = 60 * 1000;
 const LEASE_MS = 60 * 1000;
 
 const MAX_CACHE_CHARS = 200000;
-const MAX_ENTRIES = 512;
+const MAX_ENTRIES = 1024;
 
 const PREFIXES = {
   spec: 'spec/',

@@ -41,7 +41,7 @@ export function admitCatalog(payload) {
     c.revision !== s.revision ||
     c.treeSha !== s.treeSha ||
     !Array.isArray(c.entries) ||
-    c.entries.length < 1 || c.entries.length > 512
+    c.entries.length < 1 || c.entries.length > 1024
   ) return null;
 
   const seen = new Set();

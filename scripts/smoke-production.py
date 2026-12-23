@@ -118,7 +118,7 @@ def smoke(base_url):
             catalog.get("treeSha") == catalog_snapshot["treeSha"],
             "catalog does not belong to its snapshot")
     entries = catalog.get("entries")
-    require(isinstance(entries, list) and 1 <= len(entries) <= 512,
+    require(isinstance(entries, list) and 1 <= len(entries) <= 1024,
             "missing or oversized catalog entries")
     seen = set()
     families = set()
