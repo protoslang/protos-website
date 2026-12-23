@@ -22,7 +22,7 @@ function catalog(entries = [item()]) {
     snapshot: { revision: sha, treeSha: tree },
     catalog: {
       schemaVersion: 1, kind: 'canonical-document-catalog',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: sha, treeSha: tree, entries
     }
   };
@@ -35,7 +35,7 @@ function document(c, e, text = '<img src=x onerror=alert(1)>') {
     snapshot: { revision: c.revision, treeSha: c.treeSha },
     document: {
       schemaVersion: 1, kind: 'canonical-document',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: c.revision, treeSha: c.treeSha,
       family: e.family, path: e.path,
       contentKind: 'markdown', content: text
@@ -65,7 +65,7 @@ test('library source requires an admitted exact-revision path', () => {
 
   assert.equal(
     sourceHref(admitted, admitted.entries[0]),
-    `https://github.com/guillermomolina/protos/blob/${sha}/protos/lib/core/Array.protos`,
+    `https://github.com/protoslang/protos/blob/${sha}/protos/lib/core/Array.protos`,
   );
 
   assert.equal(
@@ -153,6 +153,6 @@ test('source URL uses exact commit', () => {
   const c = admitCatalog(catalog());
   assert.equal(
     sourceHref(c, c.entries[0]),
-    `https://github.com/guillermomolina/protos/blob/${sha}/spec/AGENTS.md`
+    `https://github.com/protoslang/protos/blob/${sha}/spec/AGENTS.md`
   );
 });

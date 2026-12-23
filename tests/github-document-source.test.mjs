@@ -10,13 +10,13 @@ const blobSha = 'c'.repeat(40);
 
 const snapshot = {
   schemaVersion: 1,
-  repository: 'guillermomolina/protos',
+  repository: 'protoslang/protos',
   kind: 'development',
   ref: 'main',
   revision: sha,
   treeSha,
   sourceUrl:
-    `https://github.com/guillermomolina/protos/tree/${sha}`,
+    `https://github.com/protoslang/protos/tree/${sha}`,
 };
 
 function entry(
@@ -38,7 +38,7 @@ function catalog(entries = [entry()], extra = {}) {
   return {
     schemaVersion: 1,
     kind: 'canonical-document-catalog',
-    repository: 'guillermomolina/protos',
+    repository: 'protoslang/protos',
     revision: sha,
     treeSha,
     entries,
@@ -68,12 +68,12 @@ test('source URLs are pinned to the snapshot SHA', () => {
 
   assert.equal(
     result.rawUrl,
-    `https://raw.githubusercontent.com/guillermomolina/protos/${sha}/docs/guide/00-try-protos.md`,
+    `https://raw.githubusercontent.com/protoslang/protos/${sha}/docs/guide/00-try-protos.md`,
   );
 
   assert.equal(
     result.sourceUrl,
-    `https://github.com/guillermomolina/protos/blob/${sha}/docs/guide/00-try-protos.md`,
+    `https://github.com/protoslang/protos/blob/${sha}/docs/guide/00-try-protos.md`,
   );
 });
 
@@ -257,7 +257,7 @@ test('fetch uses only the admitted pinned source URL', async () => {
 
   assert.equal(
     calls[0].url,
-    `https://raw.githubusercontent.com/guillermomolina/protos/${sha}/docs/guide/00-try-protos.md`,
+    `https://raw.githubusercontent.com/protoslang/protos/${sha}/docs/guide/00-try-protos.md`,
   );
 
   assert.equal(calls[0].options.method, 'GET');

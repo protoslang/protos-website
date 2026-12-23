@@ -14,7 +14,7 @@ function commit(revision = sha, extra = {}) {
   return {
     sha: revision,
     html_url:
-      `https://github.com/guillermomolina/protos/commit/${revision}`,
+      `https://github.com/protoslang/protos/commit/${revision}`,
     commit: { tree: { sha: treeSha } },
     ...extra,
   };
@@ -111,7 +111,7 @@ test('development resolves main to exact SHA; MISS then HIT', async () => {
   assert.equal(calls.length, 1);
   assert.equal(
     calls[0].url,
-    'https://api.github.com/repos/guillermomolina/protos/commits/main',
+    'https://api.github.com/repos/protoslang/protos/commits/main',
   );
   assert.equal(calls[0].options.method, 'GET');
 });
@@ -139,7 +139,7 @@ test('release snapshot uses exact tag and isolated cache', async () => {
 
   assert.equal(
     calls[0].url,
-    'https://api.github.com/repos/guillermomolina/protos/commits/v0.3.398',
+    'https://api.github.com/repos/protoslang/protos/commits/v0.3.398',
   );
 
   assert.ok(c.get('docs:revision:development:fresh'));
@@ -323,13 +323,13 @@ test('stale snapshot from another reference is rejected', async () => {
 
   const mismatched = {
     schemaVersion: 1,
-    repository: 'guillermomolina/protos',
+    repository: 'protoslang/protos',
     kind: 'release',
     ref: 'v0.3.398',
     revision: sha,
     treeSha,
     sourceUrl:
-      `https://github.com/guillermomolina/protos/tree/${sha}`,
+      `https://github.com/protoslang/protos/tree/${sha}`,
   };
 
   c.set(

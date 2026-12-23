@@ -19,7 +19,7 @@ function issue(number, extra = {}) {
     state: 'open',
     title: `Issue ${number}`,
     html_url:
-      `https://github.com/guillermomolina/protos/issues/${number}`,
+      `https://github.com/protoslang/protos/issues/${number}`,
     updated_at: at,
     ...extra,
   };
@@ -32,7 +32,7 @@ function run(id, extra = {}) {
     status: 'completed',
     conclusion: 'success',
     html_url:
-      `https://github.com/guillermomolina/protos/actions/runs/${id}`,
+      `https://github.com/protoslang/protos/actions/runs/${id}`,
     created_at: at,
     head_branch: 'main',
     head_sha: sha,
@@ -43,12 +43,12 @@ function run(id, extra = {}) {
 test('only fixed upstream URLs with bounded pages', () => {
   assert.equal(
     ISSUES_UPSTREAM,
-    'https://api.github.com/repos/guillermomolina/protos/issues?state=open&sort=updated&direction=desc&per_page=30',
+    'https://api.github.com/repos/protoslang/protos/issues?state=open&sort=updated&direction=desc&per_page=30',
   );
 
   assert.equal(
     ACTIONS_UPSTREAM,
-    'https://api.github.com/repos/guillermomolina/protos/actions/runs?per_page=10',
+    'https://api.github.com/repos/protoslang/protos/actions/runs?per_page=10',
   );
 });
 

@@ -49,7 +49,7 @@ function entry(number, title = `Announcement ${number}`) {
     title,
     date: '2026-10-22',
     href:
-      `https://github.com/guillermomolina/protos/discussions/${number}`,
+      `https://github.com/protoslang/protos/discussions/${number}`,
     summary: 'Published in GitHub Discussions.',
   };
 }
@@ -77,7 +77,7 @@ test('news archive points to canonical Announcements', () => {
 
   assert.match(
     source,
-    /https:\/\/github\.com\/guillermomolina\/protos\/discussions\/categories\/announcements/,
+    /https:\/\/github\.com\/protoslang\/protos\/discussions\/categories\/announcements/,
   );
 
   assert.doesNotMatch(
@@ -111,7 +111,7 @@ test('renders valid canonical announcements', () => {
   );
   assert.equal(
     first.children[1].children[0].href,
-    'https://github.com/guillermomolina/protos/discussions/954',
+    'https://github.com/protoslang/protos/discussions/954',
   );
 });
 

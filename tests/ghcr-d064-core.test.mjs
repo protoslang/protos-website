@@ -14,12 +14,12 @@ async function sha256(bytes) {
   return digest(bytes);
 }
 
-function fixture() {
+function fixture(repository = 'protoslang/protos') {
   const document = {
     format: { name: 'protos-documentation', major: 1 },
     provenance: {
       kind: 'repositoryRevision',
-      repository: 'guillermomolina/protos',
+      repository,
       revision,
     },
     modules: [],
@@ -49,7 +49,7 @@ function fixture() {
     annotations: {
       'org.opencontainers.image.revision': revision,
       'org.opencontainers.image.source':
-        'https://github.com/guillermomolina/protos',
+        `https://github.com/${repository}`,
     },
   };
 
@@ -224,5 +224,20 @@ test('oversized manifest is rejected before JSON parsing', async () => {
       sha256,
     ),
     /oversized OCI bytes/,
+  );
+});
+
+test('artifacts published before the owner transfer remain admissible', async () => {
+  const f = fixture('guillermomolina/protos');
+  const admitted = await core.admitManifest(f.lock, f.manifestBytes, sha256);
+  const document = await core.admitDocument(admitted, f.contentBytes, sha256);
+  assert.equal(document.provenance.repository, 'guillermomolina/protos');
+});
+
+test('artifacts from any other repository are rejected', async () => {
+  const f = fixture('someone/protos');
+  await assert.rejects(
+    core.admitManifest(f.lock, f.manifestBytes, sha256),
+    /OCI source provenance mismatch/,
   );
 });

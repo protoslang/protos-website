@@ -44,7 +44,7 @@
 /src/content/docs/reference/standard-library/api/
 
 # Generated exact-SHA project news archive and Home metadata.
-# Canonical milestone content remains owned by guillermomolina/protos/docs/news/.
+# Canonical milestone content remains owned by protoslang/protos/docs/news/.
 /src/content/docs/community/news/
 /src/generated/protos-news.json
 

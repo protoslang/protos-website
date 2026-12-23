@@ -3,7 +3,7 @@ import revisionCore from './github-document-revision-core.js';
 // WEB011-D4A: immutable raw source, authorized by an exact-tree catalog.
 // No request-provided URL, branch, repository, or unverified path.
 
-const REPOSITORY = 'guillermomolina/protos';
+const REPOSITORY = 'protoslang/protos';
 const RAW = `https://raw.githubusercontent.com/${REPOSITORY}`;
 const SHA = /^[0-9a-f]{40}$/;
 

@@ -12,7 +12,7 @@ const issue = (number = 31, extra = {}) => ({
   number,
   title: 'Valid issue',
   updatedAt: date,
-  href: `https://github.com/guillermomolina/protos/issues/${number}`,
+  href: `https://github.com/protoslang/protos/issues/${number}`,
   ...extra,
 });
 
@@ -24,7 +24,7 @@ const run = (id = 42, extra = {}) => ({
   branch: 'main',
   headSha: 'a'.repeat(40),
   createdAt: date,
-  href: `https://github.com/guillermomolina/protos/actions/runs/${id}`,
+  href: `https://github.com/protoslang/protos/actions/runs/${id}`,
   ...extra,
 });
 
@@ -132,12 +132,12 @@ test('homepage wires two regions with GitHub fallbacks', () => {
 
   assert.match(
     html,
-    /github\.com\/guillermomolina\/protos\/issues/,
+    /github\.com\/protoslang\/protos\/issues/,
   );
 
   assert.match(
     html,
-    /github\.com\/guillermomolina\/protos\/actions/,
+    /github\.com\/protoslang\/protos\/actions/,
   );
 
   assert.match(

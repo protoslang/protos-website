@@ -1,7 +1,7 @@
 // WEB011-C2: fixed, read-only GitHub project signals.
 // Never derive repository totals from a paginated sample.
 
-const PROJECT_REPO = 'guillermomolina/protos';
+const PROJECT_REPO = 'protoslang/protos';
 
 const ISSUES_UPSTREAM =
   `https://api.github.com/repos/${PROJECT_REPO}/issues?state=open&sort=updated&direction=desc&per_page=30`;

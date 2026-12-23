@@ -104,14 +104,14 @@ function canonicalGitHubUrl(lock, canonicalPath, suffix, isImage) {
   const encoded = encodeRepositoryPath(canonicalPath);
   if (isImage) {
     return (
-      `https://raw.githubusercontent.com/guillermomolina/protos/` +
+      `https://raw.githubusercontent.com/protoslang/protos/` +
       `${lock.revision}/${encoded}${suffix}`
     );
   }
 
   const kind = canonicalPath.endsWith('/') ? 'tree' : 'blob';
   return (
-    `https://github.com/guillermomolina/protos/${kind}/${lock.revision}/` +
+    `https://github.com/protoslang/protos/${kind}/${lock.revision}/` +
     `${encoded}${suffix}`
   );
 }
@@ -263,7 +263,7 @@ function insertProvenance(source, sourcePath, lock) {
     if (fence !== null || !/^#\s+\S/.test(line)) continue;
 
     const canonicalUrl =
-      `https://github.com/guillermomolina/protos/blob/${lock.revision}/` +
+      `https://github.com/protoslang/protos/blob/${lock.revision}/` +
       encodeRepositoryPath(sourcePath);
     const note = [
       '',

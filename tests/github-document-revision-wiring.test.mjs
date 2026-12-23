@@ -13,7 +13,7 @@ const docker = readFileSync('Dockerfile', 'utf8');
 
 const endpoint = '/api/live/docs/development';
 const upstream =
-  'https://api.github.com/repos/guillermomolina/protos/commits/main';
+  'https://api.github.com/repos/protoslang/protos/commits/main';
 
 function request(method = 'GET') {
   return {
@@ -168,7 +168,7 @@ test('adapter resolves main once, then returns a cache HIT', async () => {
           return JSON.stringify({
             sha: revision,
             html_url:
-              `https://github.com/guillermomolina/protos/commit/${revision}`,
+              `https://github.com/protoslang/protos/commit/${revision}`,
             commit: {
               tree: { sha: treeSha },
             },

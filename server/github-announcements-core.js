@@ -4,7 +4,7 @@
 const ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom';
 
 const DISCUSSION_URL =
-  /^https:\/\/github\.com\/guillermomolina\/protos\/discussions\/[1-9][0-9]*$/;
+  /^https:\/\/github\.com\/protoslang\/protos\/discussions\/[1-9][0-9]*$/;
 
 const MAX_FEED_ENTRIES = 100;
 const MAX_OUTPUT_ENTRIES = 20;

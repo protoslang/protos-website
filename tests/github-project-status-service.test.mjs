@@ -12,7 +12,7 @@ const issue = (number) => ({
   state: 'open',
   title: `Issue ${number}`,
   html_url:
-    `https://github.com/guillermomolina/protos/issues/${number}`,
+    `https://github.com/protoslang/protos/issues/${number}`,
   updated_at: updated,
 });
 
@@ -22,7 +22,7 @@ const run = (id) => ({
   status: 'completed',
   conclusion: 'success',
   html_url:
-    `https://github.com/guillermomolina/protos/actions/runs/${id}`,
+    `https://github.com/protoslang/protos/actions/runs/${id}`,
   created_at: updated,
   head_branch: 'main',
   head_sha: 'a'.repeat(40),
@@ -112,7 +112,7 @@ test('Issues MISS then HIT; fixed URL, TTL and sample', async () => {
   assert.equal(requests.length, 1);
   assert.match(
     requests[0].url,
-    /github\.com\/repos\/guillermomolina\/protos\/issues\?/,
+    /github\.com\/repos\/protoslang\/protos\/issues\?/,
   );
   assert.equal(requests[0].options.method, 'GET');
 });

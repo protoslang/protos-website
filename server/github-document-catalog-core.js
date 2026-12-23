@@ -2,7 +2,7 @@ import revisionCore from './github-document-revision-core.js';
 import sourceCore from './github-document-source-core.js';
 
 // WEB011-D4B: read only Git tree objects chained to an exact commit tree.
-const REPOSITORY = 'guillermomolina/protos';
+const REPOSITORY = 'protoslang/protos';
 const API = `https://api.github.com/repos/${REPOSITORY}/git/trees/`;
 const SHA = /^[0-9a-f]{40}$/;
 

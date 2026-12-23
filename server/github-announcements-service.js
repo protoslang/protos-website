@@ -2,7 +2,7 @@
 // NGINX supplies shared cache, HTTPS fetch and XML parsing.
 
 const FEED_URL =
-  'https://github.com/guillermomolina/protos/discussions/categories/announcements.atom';
+  'https://github.com/protoslang/protos/discussions/categories/announcements.atom';
 
 const FRESH_TTL_MS = 15 * 60 * 1000;
 const STALE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -35,7 +35,7 @@ function readCached(cache, key) {
         typeof entry.date !== 'string' ||
         typeof entry.summary !== 'string' ||
         typeof entry.href !== 'string' ||
-        !/^https:\/\/github\.com\/guillermomolina\/protos\/discussions\/[1-9][0-9]*$/.test(
+        !/^https:\/\/github\.com\/protoslang\/protos\/discussions\/[1-9][0-9]*$/.test(
           entry.href
         )
       ) {

@@ -6,7 +6,7 @@ function entry(overrides = {}) {
   return {
     title: 'Protos announcement',
     summary: 'An official project announcement.',
-    href: 'https://github.com/guillermomolina/protos/discussions/950',
+    href: 'https://github.com/protoslang/protos/discussions/950',
     date: '2026-10-22',
     ...overrides,
   };
@@ -60,7 +60,7 @@ test('accepts 240 Unicode code points even when UTF-16 length is 241', () => {
 
   const entries = Array.from({ length: 16 }, (_, index) =>
     entry({
-      href: `https://github.com/guillermomolina/protos/discussions/${950 + index}`,
+      href: `https://github.com/protoslang/protos/discussions/${950 + index}`,
       summary: [1, 10, 11, 13].includes(index)
         ? summary
         : 'Valid announcement.',

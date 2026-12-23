@@ -18,7 +18,7 @@ function canonicalUrl(lock, path) {
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-  return `https://github.com/guillermomolina/protos/blob/${lock.revision}/${encoded}`;
+  return `https://github.com/protoslang/protos/blob/${lock.revision}/${encoded}`;
 }
 
 function collectProtosFiles(directory, base = directory) {

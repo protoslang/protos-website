@@ -1,8 +1,14 @@
 // WEB011-D5B2-A: exact-revision OCI/D064 admission.
 // Pure contract: no transport, credentials, cache or renderer.
 
-const REPOSITORY = 'guillermomolina/protos';
-const PACKAGE = 'ghcr.io/guillermomolina/protos-stdlib-documentation';
+// Published D064 artifacts are immutable. Those built before the repository
+// moved to protoslang record its former owner; both names identify the same
+// repository, and the locked digests still authenticate the exact bytes.
+const SOURCE_REPOSITORIES = [
+  'protoslang/protos',
+  'guillermomolina/protos',
+];
+const PACKAGE = 'ghcr.io/protoslang/protos-stdlib-documentation';
 
 const MANIFEST_MEDIA_TYPE =
   'application/vnd.oci.image.manifest.v1+json';
@@ -173,8 +179,9 @@ async function admitManifest(lockInput, bytes, sha256) {
     object(annotations) &&
     annotations['org.opencontainers.image.revision'] ===
       lock.sourceRevision &&
-    annotations['org.opencontainers.image.source'] ===
-      `https://github.com/${REPOSITORY}`,
+    SOURCE_REPOSITORIES.some((repository) =>
+      annotations['org.opencontainers.image.source'] ===
+        `https://github.com/${repository}`),
     'OCI source provenance mismatch',
   );
 
@@ -212,7 +219,9 @@ async function admitDocument(admission, bytes, sha256) {
     (document.format && document.format.name) === 'protos-documentation' &&
     (document.format && document.format.major) === 1 &&
     (document.provenance && document.provenance.kind) === 'repositoryRevision' &&
-    (document.provenance && document.provenance.repository) === REPOSITORY &&
+    SOURCE_REPOSITORIES.includes(
+      document.provenance && document.provenance.repository,
+    ) &&
     (document.provenance && document.provenance.revision) === lock.sourceRevision,
     'D064 source provenance mismatch',
   );
@@ -229,6 +238,7 @@ async function admitDocument(admission, bytes, sha256) {
 }
 
 export default {
+  SOURCE_REPOSITORIES,
   PACKAGE,
   MANIFEST_MEDIA_TYPE,
   MAX_MANIFEST_BYTES,

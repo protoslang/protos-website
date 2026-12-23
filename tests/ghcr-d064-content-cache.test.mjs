@@ -28,7 +28,7 @@ function fixture() {
     },
     provenance: {
       kind: 'repositoryRevision',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: X,
     },
     modules: [],
@@ -60,7 +60,7 @@ function fixture() {
     annotations: {
       'org.opencontainers.image.revision': X,
       'org.opencontainers.image.source':
-        'https://github.com/guillermomolina/protos',
+        'https://github.com/protoslang/protos',
     },
   }));
 

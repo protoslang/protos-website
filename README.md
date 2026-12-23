@@ -1,7 +1,7 @@
 # Protos Website
 
 Official website implementation for the
-[Protos programming language](https://github.com/guillermomolina/protos).
+[Protos programming language](https://github.com/protoslang/protos).
 
 The official public domain is `https://www.protoslang.com`.
 
@@ -12,7 +12,7 @@ The official public domain is `https://www.protoslang.com`.
 
 This is an independent companion repository. Canonical Protos language,
 specification, guide, tutorial, example, and selected design sources remain in
-`guillermomolina/protos`.
+`protoslang/protos`.
 
 Live development documentation resolves the current Protos `main` branch
 and then uses one immutable commit for each document view. The website no
@@ -24,7 +24,7 @@ documentation no longer depends on that frozen revision.
 Syntax highlighting comes from the exact revision recorded in
 `protos-vscode-source.lock.json`. The website loads Protos' reusable
 non-normative TextMate grammar from
-`guillermomolina/protos-vscode-extension` rather than maintaining a
+`protoslang/protos-vscode-extension` rather than maintaining a
 website-specific grammar.
 
 ## Local development
@@ -97,7 +97,7 @@ serving image.
 Every push to `main` publishes the validated `production` target to:
 
 ```text
-ghcr.io/guillermomolina/protos-website
+ghcr.io/protoslang/protos-website
 ```
 
 The workflow publishes `linux/amd64` and `linux/arm64` variants and adds a
@@ -105,7 +105,7 @@ full-commit tag such as `sha-<40-hex-commit>` for discovery. **Production
 deployment identity is the manifest digest, not a tag**, for example:
 
 ```text
-ghcr.io/guillermomolina/protos-website@sha256:<64-hex-digest>
+ghcr.io/protoslang/protos-website@sha256:<64-hex-digest>
 ```
 
 The workflow reports that exact reference in the GitHub Actions job summary,
@@ -129,6 +129,6 @@ mechanism can be changed later without changing website semantics.
 ## Project coordination
 
 Public website content work is tracked in
-[WEB001-J / Protos #301](https://github.com/guillermomolina/protos/issues/301).
+[WEB001-J / Protos #301](https://github.com/protoslang/protos/issues/301).
 
 Private production integration is tracked separately in WEB001-I / Protos #300.

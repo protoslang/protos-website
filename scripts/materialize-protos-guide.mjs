@@ -142,7 +142,7 @@ function rewriteRelativeTarget(target, lock, sourceName) {
   const kind = pathname.endsWith('/') ? 'tree' : 'blob';
   const encodedPath = encodeRepositoryPath(canonical);
   const rewritten =
-    `https://github.com/guillermomolina/protos/${kind}/${lock.revision}/` +
+    `https://github.com/protoslang/protos/${kind}/${lock.revision}/` +
     `${encodedPath}${suffix}`;
   return wrapped ? `<${rewritten}>` : rewritten;
 }
@@ -222,7 +222,7 @@ export function transformGuideMarkdown(source, sourceName, lock) {
   const { title, body } = extractTitleAndBody(source, sourceName);
   const canonicalPath = `docs/guide/${sourceName}`;
   const canonicalUrl =
-    `https://github.com/guillermomolina/protos/blob/${lock.revision}/` +
+    `https://github.com/protoslang/protos/blob/${lock.revision}/` +
     canonicalPath;
 
   const rewrittenBody = rewriteLinksOutsideFences(body, lock, sourceName);

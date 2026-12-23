@@ -28,7 +28,7 @@ function canonicalBlobUrl(lock, sourcePath, range = null) {
     .map((segment) => encodeURIComponent(segment))
     .join('/');
   let url =
-    `https://github.com/guillermomolina/protos/blob/${lock.revision}/` +
+    `https://github.com/protoslang/protos/blob/${lock.revision}/` +
     encoded;
   if (range?.start?.line) {
     url += `#L${range.start.line}`;

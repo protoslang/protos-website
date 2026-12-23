@@ -14,7 +14,7 @@ function commit(revision = sha) {
   return {
     sha: revision,
     html_url:
-      `https://github.com/guillermomolina/protos/commit/${revision}`,
+      `https://github.com/protoslang/protos/commit/${revision}`,
     commit: {
       tree: { sha: treeSha },
     },
@@ -29,7 +29,7 @@ const snapshot = revisionCore.normalizeCommit(
 test('development resolves only the fixed main ref', () => {
   assert.equal(
     revisionCore.commitEndpoint(development),
-    'https://api.github.com/repos/guillermomolina/protos/commits/main',
+    'https://api.github.com/repos/protoslang/protos/commits/main',
   );
 
   assert.throws(() =>
@@ -43,7 +43,7 @@ test('development resolves only the fixed main ref', () => {
 test('release tags resolve through the fixed repository', () => {
   assert.equal(
     revisionCore.commitEndpoint(release),
-    'https://api.github.com/repos/guillermomolina/protos/commits/v0.3.398',
+    'https://api.github.com/repos/protoslang/protos/commits/v0.3.398',
   );
 
   assert.throws(() =>
@@ -57,13 +57,13 @@ test('release tags resolve through the fixed repository', () => {
 test('commit response becomes one immutable snapshot', () => {
   assert.deepEqual(snapshot, {
     schemaVersion: 1,
-    repository: 'guillermomolina/protos',
+    repository: 'protoslang/protos',
     kind: 'development',
     ref: 'main',
     revision: sha,
     treeSha,
     sourceUrl:
-      `https://github.com/guillermomolina/protos/tree/${sha}`,
+      `https://github.com/protoslang/protos/tree/${sha}`,
   });
 });
 
@@ -124,12 +124,12 @@ test('every document URL uses the snapshot SHA', () => {
 
     assert.equal(
       location.upstream,
-      `https://api.github.com/repos/guillermomolina/protos/contents/${expectedPath}?ref=${sha}`,
+      `https://api.github.com/repos/protoslang/protos/contents/${expectedPath}?ref=${sha}`,
     );
 
     assert.equal(
       location.sourceUrl,
-      `https://github.com/guillermomolina/protos/blob/${sha}/${expectedPath}`,
+      `https://github.com/protoslang/protos/blob/${sha}/${expectedPath}`,
     );
   }
 });
@@ -225,7 +225,7 @@ test('D064 provenance matches the exact source revision', () => {
     },
     provenance: {
       kind: 'repositoryRevision',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: sha,
     },
   };
@@ -252,7 +252,7 @@ test('D064 provenance alone is not a digest verification', () => {
     format: { name: 'protos-documentation', major: 1 },
     provenance: {
       kind: 'repositoryRevision',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: sha,
     },
   };

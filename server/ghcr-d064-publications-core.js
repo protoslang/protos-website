@@ -5,7 +5,7 @@ import d064 from './ghcr-d064-core.js';
 
 const INDEX_URL =
   'https://raw.githubusercontent.com/' +
-  'guillermomolina/protos-website/main/' +
+  'protoslang/protos-website/main/' +
   'protos-d064-publications.json';
 
 const MAX_INDEX_BYTES = 128 * 1024;
@@ -48,7 +48,7 @@ function admitIndex(input) {
     !exactFields(input, INDEX_FIELDS) ||
     input.schemaVersion !== 1 ||
     input.kind !== 'protos-d064-publications' ||
-    input.repository !== 'guillermomolina/protos' ||
+    input.repository !== 'protoslang/protos' ||
     !Array.isArray(input.publications) ||
     input.publications.length === 0 ||
     input.publications.length > MAX_PUBLICATIONS
@@ -95,7 +95,7 @@ function admitIndex(input) {
   return Object.freeze({
     schemaVersion: 1,
     kind: 'protos-d064-publications',
-    repository: 'guillermomolina/protos',
+    repository: 'protoslang/protos',
     activeRevision: input.activeRevision,
     publications: Object.freeze(locks),
   });

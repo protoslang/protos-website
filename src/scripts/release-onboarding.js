@@ -1,7 +1,7 @@
 // WEB012: Delegate Native release selection, checksums and installation
-// to the official installer maintained in guillermomolina/protos.
+// to the official installer maintained in protoslang/protos.
 const INSTALLER_URL =
-  'https://raw.githubusercontent.com/guillermomolina/protos/main/dist/install.sh';
+  'https://raw.githubusercontent.com/protoslang/protos/main/dist/install.sh';
 
 export const nativeFirstRun = [
   `curl -fsSLo protos-install.sh '${INSTALLER_URL}'`,

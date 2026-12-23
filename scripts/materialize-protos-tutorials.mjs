@@ -39,7 +39,7 @@ function repositoryUrl(lock, path) {
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-  return `https://github.com/guillermomolina/protos/blob/${lock.revision}/${encoded}`;
+  return `https://github.com/protoslang/protos/blob/${lock.revision}/${encoded}`;
 }
 
 function collectProtosFiles(directory, base = directory) {
@@ -82,7 +82,7 @@ function renderGroup({ cache, lock, group, previous, next }) {
   const groupNumber = Number.parseInt(group.slice(0, 2), 10);
   const groupTitle = humanizeSlug(group);
   const canonicalGroup =
-    `https://github.com/guillermomolina/protos/tree/${lock.revision}/` +
+    `https://github.com/protoslang/protos/tree/${lock.revision}/` +
     `protos/tutorials/${group}`;
 
   const sections = files.map((relativeSource) => {

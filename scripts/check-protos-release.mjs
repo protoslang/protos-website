@@ -11,7 +11,7 @@ const config = JSON.parse(
 
 if (
   config.schemaVersion !== 2 ||
-  config.repository !== 'guillermomolina/protos' ||
+  config.repository !== 'protoslang/protos' ||
   config.channel !== 'latest-published-prerelease'
 ) {
   throw new Error('Invalid dynamic Protos release configuration');

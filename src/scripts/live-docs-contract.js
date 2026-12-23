@@ -1,7 +1,7 @@
 
 export const ROOTS = Object.freeze({"spec": ["spec"], "guide": ["docs", "guide"], "tutorials": ["protos", "tutorials"], "examples": ["protos", "examples"], "library": ["protos", "lib"]});
 
-const REPO = 'guillermomolina/protos';
+const REPO = 'protoslang/protos';
 const SHA = /^[0-9a-f]{40}$/;
 const PART = /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,63}$/;
 

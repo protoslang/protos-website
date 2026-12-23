@@ -2,19 +2,19 @@
 
 ## Repository purpose
 
-`guillermomolina/protos-website` owns the public website implementation for
+`protoslang/protos-website` owns the public website implementation for
 Protos. It is a companion repository, not the authority for Protos language
 semantics or maintained canonical language documentation.
 
 ## Authority boundary
 
-- `guillermomolina/protos` remains operational authority for formal Protos work
+- `protoslang/protos` remains operational authority for formal Protos work
   and authoritative for language implementation, specification, maintained guide
   material, tutorials, examples, and design sources it owns.
-- `guillermomolina/protos/spec` remains normative language and Standard Library
+- `protoslang/protos/spec` remains normative language and Standard Library
   authority.
 - Canonical durable, non-normative Protos project records live in
-  `guillermomolina/protos-project-docs:docs/project/**`.
+  `protoslang/protos-project-docs:docs/project/**`.
 - Website-local implementation, content presentation, deployment behavior, and
   website-local Issues remain owned by this repository.
 - This repository may curate, render, index, style, navigate, and deploy those
@@ -22,16 +22,16 @@ semantics or maintained canonical language documentation.
 - Generated/materialized canonical Protos inputs must not be committed as a
   separately maintained content fork.
 - Syntax highlighting must consume the reusable non-normative TextMate grammar
-  owned by `guillermomolina/protos-vscode-extension`.
+  owned by `protoslang/protos-vscode-extension`.
 - The exact extension revision consumed by the website is recorded in
   `protos-vscode-source.lock.json`.
 - This repository may adapt renderer registration metadata but must not maintain
   an independent Protos grammar.
 - Website work must not silently redefine Protos semantics.
-- Formal Protos work coordinated from `guillermomolina/protos` must not be
+- Formal Protos work coordinated from `protoslang/protos` must not be
   duplicated as an independent formal lifecycle here. When such work requires a
   durable project record, that record belongs in
-  `guillermomolina/protos-project-docs`; website source, generated site
+  `protoslang/protos-project-docs`; website source, generated site
   artifacts, deployment evidence, and website-local documentation remain in this
   repository unless separately governed.
 
@@ -64,7 +64,7 @@ WEB001-B ratified, with its original hosting component superseded by WEB001-F:
   routing, TLS, network names, host paths, credentials, and production
   orchestration remain private deployment concerns;
 - GitHub Pages is superseded and is not retained as a standby production path;
-- no write authority from the website to `guillermomolina/protos`;
+- no write authority from the website to `protoslang/protos`;
 - any future code-executing playground is a separate security/deployment
   boundary.
 
@@ -85,6 +85,6 @@ WEB001-B ratified, with its original hosting component superseded by WEB001-F:
   WEBxxx governance/approval process.
 
 Canonical live coordination for public website content is maintained in
-`guillermomolina/protos-website` Issues. Cross-repository dependencies on
+`protoslang/protos-website` Issues. Cross-repository dependencies on
 canonical Protos sources and architecture remain documented by the owning
 repository's Issues and durable decision records.

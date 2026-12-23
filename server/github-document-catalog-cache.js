@@ -35,7 +35,7 @@ function validateCatalog(snapshot, catalog) {
     Array.isArray(catalog) ||
     catalog.schemaVersion !== 1 ||
     catalog.kind !== 'canonical-document-catalog' ||
-    catalog.repository !== 'guillermomolina/protos' ||
+    catalog.repository !== 'protoslang/protos' ||
     catalog.revision !== snapshot.revision ||
     catalog.treeSha !== snapshot.treeSha ||
     !Array.isArray(catalog.entries) ||

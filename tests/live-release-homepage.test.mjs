@@ -14,7 +14,7 @@ import {
 
 function fixture(version = '0.3.398', state = 'fresh') {
   const tag = `v${version}`;
-  const repo = 'https://github.com/guillermomolina/protos';
+  const repo = 'https://github.com/protoslang/protos';
   const base = `${repo}/releases/download/${tag}/`;
   const native = `protos-${version}-native-linux-x86_64.zip`;
   const portable = `protos-${version}-posix-jvm.zip`;
@@ -53,7 +53,7 @@ function page() {
   for (const key of releaseKeys) {
     nodes.set(`[data-live-release="${key}"]`, {
       textContent: 'original',
-      href: 'https://github.com/guillermomolina/protos/releases',
+      href: 'https://github.com/protoslang/protos/releases',
     });
   }
 
@@ -96,7 +96,7 @@ test('homepage exposes release links and official Native installer', () => {
 test('Native first run uses the canonical install.sh, not a second downloader', () => {
   assert.match(
     nativeFirstRun,
-    /raw\.githubusercontent\.com\/guillermomolina\/protos\/main\/dist\/install\.sh/,
+    /raw\.githubusercontent\.com\/protoslang\/protos\/main\/dist\/install\.sh/,
   );
   assert.match(nativeFirstRun, /curl -fsSLo protos-install\.sh/);
   assert.match(nativeFirstRun, /sh protos-install\.sh/);
@@ -180,7 +180,7 @@ test('rejects untrusted checksum URL substitution', () => {
   assert.equal(applyLiveRelease(document, payload), false);
   assert.equal(
     document.element('native-checksum').href,
-    'https://github.com/guillermomolina/protos/releases',
+    'https://github.com/protoslang/protos/releases',
   );
 });
 
@@ -214,7 +214,7 @@ test('missing DOM anchor prevents every partial update', () => {
   assert.equal(document.element('version').textContent, 'original');
   assert.equal(
     document.element('native').href,
-    'https://github.com/guillermomolina/protos/releases',
+    'https://github.com/protoslang/protos/releases',
   );
 });
 
@@ -248,7 +248,7 @@ test('HTTP failure retains versionless release links', async () => {
 
   assert.equal(
     document.element('native').href,
-    'https://github.com/guillermomolina/protos/releases',
+    'https://github.com/protoslang/protos/releases',
   );
   assert.equal(
     document.querySelector('[data-first-run="native"]').textContent,

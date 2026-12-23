@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const REDDIT = 'https://www.reddit.com/r/Protos/';
 const X = 'https://x.com/ProtosLang';
-const GITHUB = 'https://github.com/guillermomolina/protos';
+const GITHUB = 'https://github.com/protoslang/protos';
 
 function socialBlock() {
   const config = readFileSync('astro.config.mjs', 'utf8');
@@ -97,7 +97,7 @@ test('community page links the official social channels', () => {
 test('community page preserves canonical news authority', () => {
   const page = readFileSync('src/content/docs/community/index.md', 'utf8');
   assert.ok(
-    page.includes('https://github.com/guillermomolina/protos/discussions/categories/announcements'),
+    page.includes('https://github.com/protoslang/protos/discussions/categories/announcements'),
   );
   assert.match(page, /GitHub Discussions is\s+the canonical news archive/);
 });

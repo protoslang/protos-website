@@ -5,11 +5,11 @@ import core from './ghcr-d064-core.js';
 
 const TOKEN_URL =
   'https://ghcr.io/token?' +
-  'scope=repository%3Aguillermomolina%2Fprotos-stdlib-documentation%3Apull' +
+  'scope=repository%3Aprotoslang%2Fprotos-stdlib-documentation%3Apull' +
   '&service=ghcr.io';
 
 const REGISTRY_API =
-  'https://ghcr.io/v2/guillermomolina/protos-stdlib-documentation';
+  'https://ghcr.io/v2/protoslang/protos-stdlib-documentation';
 
 const BLOB_CDN_PREFIX =
   'https://pkg-containers.githubusercontent.com/';

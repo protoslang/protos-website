@@ -1,7 +1,7 @@
 // WEB011-D1: exact-revision identity for canonical Protos documentation.
 // Pure contract: no network requests, rendering, or publication.
 
-const REPOSITORY = 'guillermomolina/protos';
+const REPOSITORY = 'protoslang/protos';
 const GITHUB = `https://github.com/${REPOSITORY}`;
 const API = `https://api.github.com/repos/${REPOSITORY}`;
 

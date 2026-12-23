@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "repository": "https://github.com/guillermomolina/protos.git",
+  "repository": "https://github.com/protoslang/protos.git",
   "revision": "9c56aba2c8b84a9c44440cb361db85b53fcf30b4",
   "canonicalPaths": [
     "README.md",

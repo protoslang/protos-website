@@ -150,7 +150,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/guillermomolina/protos',
+          href: 'https://github.com/protoslang/protos',
         },
         {
           icon: 'reddit',

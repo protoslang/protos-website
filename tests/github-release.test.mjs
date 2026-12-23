@@ -11,7 +11,7 @@ function fixture(
 ) {
   const tag = `v${version}`;
   const prefix =
-    `https://github.com/guillermomolina/protos/releases/download/${tag}/`;
+    `https://github.com/protoslang/protos/releases/download/${tag}/`;
 
   const native = `protos-${version}-native-linux-x86_64.zip`;
   const portable = `protos-${version}-posix-jvm.zip`;
@@ -26,7 +26,7 @@ function fixture(
   return {
     tag_name: tag,
     html_url:
-      `https://github.com/guillermomolina/protos/releases/tag/${tag}`,
+      `https://github.com/protoslang/protos/releases/tag/${tag}`,
     draft: false,
     prerelease: true,
     published_at: publishedAt,

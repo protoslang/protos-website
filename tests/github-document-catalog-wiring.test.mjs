@@ -31,13 +31,13 @@ const file = (path) => ({
 
 function fixtures() {
   const api =
-    'https://api.github.com/repos/guillermomolina/protos/';
+    'https://api.github.com/repos/protoslang/protos/';
   const data = {};
 
   data[api + 'commits/main'] = {
     sha: revision,
     html_url:
-      `https://github.com/guillermomolina/protos/commit/${revision}`,
+      `https://github.com/protoslang/protos/commit/${revision}`,
     commit: {
       tree: { sha: rootTree },
     },
@@ -345,7 +345,7 @@ test('invalid Git tree cannot create a partial catalog', async () => {
   const responses = fixtures();
 
   const treeUrl =
-    'https://api.github.com/repos/guillermomolina/protos/git/trees/' +
+    'https://api.github.com/repos/protoslang/protos/git/trees/' +
     rootTree;
 
   responses[treeUrl].sha = sha('9');
@@ -380,7 +380,7 @@ test('last valid catalog remains available during GitHub failure', async () => {
       );
 
       const treeUrl =
-        'https://api.github.com/repos/guillermomolina/protos/git/trees/' +
+        'https://api.github.com/repos/protoslang/protos/git/trees/' +
         rootTree;
 
       delete responses[treeUrl];

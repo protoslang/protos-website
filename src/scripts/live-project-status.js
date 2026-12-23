@@ -1,5 +1,5 @@
 // WEB011-C3: progressive enhancement for public GitHub signals.
-const PROJECT = 'https://github.com/guillermomolina/protos';
+const PROJECT = 'https://github.com/protoslang/protos';
 
 const CONFIG = {
   issues: {

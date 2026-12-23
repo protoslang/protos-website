@@ -2,10 +2,10 @@
 // No Node.js runtime dependency in production.
 
 const RELEASES_URL =
-  'https://api.github.com/repos/guillermomolina/protos/releases?per_page=10';
+  'https://api.github.com/repos/protoslang/protos/releases?per_page=10';
 
 const DOWNLOAD_BASE =
-  'https://github.com/guillermomolina/protos/releases/download/';
+  'https://github.com/protoslang/protos/releases/download/';
 
 const FRESH_TTL_MS = 15 * 60 * 1000;
 const STALE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -85,7 +85,7 @@ function normalizeLatestRelease(releases) {
     typeof tag !== 'string' ||
     !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) ||
     release.html_url !==
-      `https://github.com/guillermomolina/protos/releases/tag/${tag}` ||
+      `https://github.com/protoslang/protos/releases/tag/${tag}` ||
     !Array.isArray(release.assets)
   ) {
     throw new Error('Invalid release identity');

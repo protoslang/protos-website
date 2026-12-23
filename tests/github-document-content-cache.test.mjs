@@ -8,7 +8,7 @@ import contentCache from '../server/github-document-content-cache.js';
 const SHA = 'a'.repeat(40);
 const TREE = 'b'.repeat(40);
 const BLOB = 'c'.repeat(40);
-const REPOSITORY = 'guillermomolina/protos';
+const REPOSITORY = 'protoslang/protos';
 
 function fixture(revision = SHA, relativePath = 'LANGUAGE.md') {
   const snapshot = {

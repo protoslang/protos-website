@@ -16,14 +16,14 @@ const LOCK = {
 const INDEX = {
   schemaVersion: 1,
   kind: 'protos-d064-publications',
-  repository: 'guillermomolina/protos',
+  repository: 'protoslang/protos',
   activeRevision: X,
   publications: [LOCK],
 };
 
 const DOCUMENT = {
   provenance: {
-    repository: 'guillermomolina/protos',
+    repository: 'protoslang/protos',
     revision: X,
   },
 };
@@ -147,7 +147,7 @@ test('new active publication cannot silently use old revision', async () => {
         state: 'fresh',
         document: {
           provenance: {
-            repository: 'guillermomolina/protos',
+            repository: 'protoslang/protos',
             revision: nextRevision,
           },
         },
@@ -282,7 +282,7 @@ test('document from a different revision is never served', async () => {
       cache: 'HIT',
       document: {
         provenance: {
-          repository: 'guillermomolina/protos',
+          repository: 'protoslang/protos',
           revision: 'd'.repeat(40),
         },
       },

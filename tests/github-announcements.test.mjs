@@ -29,7 +29,7 @@ function entry(number, date, title = `News ${number}`) {
     node('link', '', {
       rel: 'alternate',
       href:
-        `https://github.com/guillermomolina/protos/discussions/${number}`,
+        `https://github.com/protoslang/protos/discussions/${number}`,
     }),
     node(
       'content',
@@ -54,7 +54,7 @@ test('normalizes published announcements', () => {
   assert.equal(result[0].date, '2026-10-23');
   assert.equal(
     result[0].href,
-    'https://github.com/guillermomolina/protos/discussions/100',
+    'https://github.com/protoslang/protos/discussions/100',
   );
 });
 
@@ -197,7 +197,7 @@ test('accepts the real njs XMLDoc root and GitHub UTC format', () => {
   assert.equal(result[0].date, '2026-10-22');
   assert.equal(
     result[0].href,
-    'https://github.com/guillermomolina/protos/discussions/954',
+    'https://github.com/protoslang/protos/discussions/954',
   );
 });
 

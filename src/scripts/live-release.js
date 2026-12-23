@@ -1,7 +1,7 @@
 // WEB011-C / WEB012: GitHub-backed, same-origin release presentation.
 // NGINX owns upstream validation and shared caching.
 
-const REPOSITORY = 'https://github.com/guillermomolina/protos';
+const REPOSITORY = 'https://github.com/protoslang/protos';
 const ENDPOINT = '/api/live/release';
 const VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 

@@ -7,13 +7,13 @@ const sha = (letter) => letter.repeat(40);
 
 const snapshot = {
   schemaVersion: 1,
-  repository: 'guillermomolina/protos',
+  repository: 'protoslang/protos',
   kind: 'development',
   ref: 'main',
   revision: sha('a'),
   treeSha: sha('b'),
   sourceUrl:
-    `https://github.com/guillermomolina/protos/tree/${sha('a')}`,
+    `https://github.com/protoslang/protos/tree/${sha('a')}`,
 };
 
 const tree = (id, entries) => ({
@@ -38,7 +38,7 @@ const file = (path) => ({
 });
 
 const url = (id, recursive = false) =>
-  `https://api.github.com/repos/guillermomolina/protos/git/trees/${id}` +
+  `https://api.github.com/repos/protoslang/protos/git/trees/${id}` +
   (recursive ? '?recursive=1' : '');
 
 function trees() {
@@ -191,7 +191,7 @@ test('different commit SHA cannot reuse the original cache', async () => {
     ...snapshot,
     revision: sha('9'),
     sourceUrl:
-      `https://github.com/guillermomolina/protos/tree/${sha('9')}`,
+      `https://github.com/protoslang/protos/tree/${sha('9')}`,
   };
 
   const result = await cacheService.loadCatalog(newer, {
@@ -379,7 +379,7 @@ test('invalid source documents are rejected during cache admission', async () =>
     JSON.stringify({
       schemaVersion: 1,
       kind: 'canonical-document-catalog',
-      repository: 'guillermomolina/protos',
+      repository: 'protoslang/protos',
       revision: snapshot.revision,
       treeSha: snapshot.treeSha,
       entries: [{

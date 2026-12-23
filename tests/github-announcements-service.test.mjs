@@ -45,7 +45,7 @@ function entries() {
   return [{
     title: 'Protos announcement',
     date: '2026-10-23',
-    href: 'https://github.com/guillermomolina/protos/discussions/123',
+    href: 'https://github.com/protoslang/protos/discussions/123',
     summary: 'Release information',
   }];
 }
@@ -75,7 +75,7 @@ test('fetches only the fixed Announcements Atom URL', async () => {
       calls += 1;
       assert.equal(
         url,
-        'https://github.com/guillermomolina/protos/discussions/categories/announcements.atom',
+        'https://github.com/protoslang/protos/discussions/categories/announcements.atom',
       );
       assert.equal(options.method, 'GET');
       assert.equal(options.headers.Accept, 'application/atom+xml');

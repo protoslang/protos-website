@@ -18,7 +18,7 @@ function canonicalBlobUrl(lock, sourcePath) {
     .map((segment) => encodeURIComponent(segment))
     .join('/');
   return (
-    `https://github.com/guillermomolina/protos/blob/${lock.revision}/` +
+    `https://github.com/protoslang/protos/blob/${lock.revision}/` +
     encoded
   );
 }
@@ -29,7 +29,7 @@ function canonicalTreeUrl(lock, sourcePath) {
     .map((segment) => encodeURIComponent(segment))
     .join('/');
   return (
-    `https://github.com/guillermomolina/protos/tree/${lock.revision}/` +
+    `https://github.com/protoslang/protos/tree/${lock.revision}/` +
     encoded
   );
 }

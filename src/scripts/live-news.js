@@ -4,7 +4,7 @@
 const ENDPOINT = '/api/live/news';
 
 const DISCUSSION_URL =
-  /^https:\/\/github\.com\/guillermomolina\/protos\/discussions\/[1-9][0-9]*$/;
+  /^https:\/\/github\.com\/protoslang\/protos\/discussions\/[1-9][0-9]*$/;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 

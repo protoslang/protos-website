@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
-REPO = "guillermomolina/protos"
+REPO = "protoslang/protos"
 ROOTS = {
     "spec": "spec/",
     "guide": "docs/guide/",
