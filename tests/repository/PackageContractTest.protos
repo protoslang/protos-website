@@ -125,9 +125,9 @@ tests: [
         fs: environment.filesystem
         workflow: R.readText(fs, ".github/workflows/publish-image.yml")
         lock: R.readJson(fs, "protos-runtime.lock.json")
-        // Automatic publication after pushes to the protos branch.
+        // Automatic publication after pushes to the main branch.
         Assertions.require(Text.contains(workflow, "push:"))
-        Assertions.require(Text.contains(workflow, "- protos"))
+        Assertions.require(Text.contains(workflow, "- main"))
         // Manual invocation remains, with no required inputs.
         Assertions.require(Text.contains(workflow, "workflow_dispatch:"))
         Assertions.require(!Text.contains(workflow, "inputs:"))

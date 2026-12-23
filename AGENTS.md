@@ -87,11 +87,15 @@ supported or fallback production path.
 - There is no playground or code execution of displayed source; any future
   code-executing playground is a separate security/deployment boundary.
 
-## WEB016 implementation versus deployment
+## Branches and deployment
 
-WEB016-C/D is the implementation slice: application code, tests, preparation
-scripts and image/workflow contracts. WEB016-E remains the separate gate for
-protected ingress acceptance, deployment and production cutover decisions.
+- `main` is the Protos-native website in production since 2026-12-23
+  (WEB018). Website work and image publication happen here.
+- `old` keeps the previous Astro/NGINX website for reference and emergency
+  recovery only. Do not develop on it or merge it into `main`.
+- The deployed website reads `protos-d064-publications.json` from `main` at
+  runtime; `main` must always contain a valid copy.
+- Deployment is a separate, manually authorized decision.
 
 Approved delivery contract:
 

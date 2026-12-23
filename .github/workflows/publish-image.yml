@@ -1,7 +1,7 @@
 name: Publish production image
 
 # WEB016-E automated Native SNAPSHOT image distribution. Every push to the
-# `protos` branch (or a manual dispatch) builds the Protos Native distribution
+# `main` branch (or a manual dispatch) builds the Protos Native distribution
 # from the exact source revision selected by protos-runtime.lock.json, builds
 # the website image and publishes it to GHCR. The immutable manifest digest is
 # the only deployable identity. This workflow never deploys or cuts over the
@@ -9,7 +9,7 @@ name: Publish production image
 on:
   push:
     branches:
-      - protos
+      - main
   workflow_dispatch:
 
 permissions:

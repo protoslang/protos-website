@@ -5,17 +5,16 @@ Protos Native application. Canonical Protos documentation is owned by
 [`protoslang/protos`](https://github.com/protoslang/protos); this
 repository renders, navigates and serves it without maintaining a content fork.
 
-> Status: WEB016-C/D implementation with WEB016-E automated image
-> distribution. Core and Standard Library contracts were reviewed at
+> Status: in production at www.protoslang.com since 2026-12-23 (WEB018).
+> Core and Standard Library contracts were reviewed at
 > `90daaf45391ab6104561d5f2dc4c57b212fec688`.
 > The website runtime is the Protos Native development SNAPSHOT selected by
 > `protos-runtime.lock.json`; the initial selection contains BUG054.
 > CI builds that Native distribution directly from the exact locked Protos
 > revision; publishing a Protos language release is no longer a prerequisite.
-> Production readiness, complete browser visual parity and search-engine
-> indexing outcomes are not claimed. Image publication is automatic;
-> ingress validation, deployment and cutover remain manual WEB016-E
-> decisions.
+> Search-engine indexing outcomes are not claimed. Image publication is
+> automatic; deployment remains a manual, separately authorized decision.
+> The previous Astro/NGINX website is kept on the `old` branch.
 
 ## Architecture
 
@@ -534,7 +533,7 @@ the `SOURCE.txt`/`RUNTIME.txt` metadata, and labels the image with
 
 ### Image publication (automatic)
 
-`.github/workflows/publish-image.yml` runs on every push to `protos` and on
+`.github/workflows/publish-image.yml` runs on every push to `main` and on
 manual dispatch (no inputs):
 
 1. Validates `protos-runtime.lock.json` (exact fields, schema 2, repository,
