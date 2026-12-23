@@ -171,7 +171,8 @@ that inventory. `scripts/run-local.sh` invokes:
 
 ```sh
 protos run --allow-network --allow-resolver --allow-timing --allow-clock \
-    --allow-filesystem=<prepared-data-directory> --service=service Main
+    --allow-filesystem=<prepared-data-directory> \
+    --filesystem-mode=reinforced --service=service Main
 ```
 
 Readiness (`PROTOS_WEBSITE_READY` and `GET /healthz`) depends only on local
