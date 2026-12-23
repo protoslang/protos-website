@@ -106,6 +106,6 @@ answer.
 - [Protos repository](https://github.com/protoslang/protos)
 - [Discussions](https://github.com/protoslang/protos/discussions)
 - [Issues](https://github.com/protoslang/protos/issues)
-- [Development project](https://github.com/users/protoslang/projects/1)
+- [Development project](https://github.com/orgs/protoslang/projects/1)
 - [Reddit — r/Protos](https://www.reddit.com/r/Protos/)
 - [X — @ProtosLang](https://x.com/ProtosLang)
