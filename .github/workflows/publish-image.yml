@@ -1,8 +1,8 @@
 name: Publish production image
 
-# WEB016-E automated Native SNAPSHOT image distribution. Every push to the
-# `main` branch (or a manual dispatch) builds the Protos Native distribution
-# from the exact source revision selected by protos-runtime.lock.json, builds
+# Automated website image distribution (WEB016-E, WEB021). Every push to the
+# `main` branch (or a manual dispatch) downloads the official Protos Native
+# release archive selected by protos-runtime.lock.json, verifies it, builds
 # the website image and publishes it to GHCR. The immutable manifest digest is
 # the only deployable identity. This workflow never deploys or cuts over the
 # website; production operations remain manual and separately authorized.
@@ -26,7 +26,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 30
 
     steps:
       - name: Checkout website repository
@@ -51,13 +51,13 @@ jobs:
 
           expected = {
               "schemaVersion", "repository", "runtimeVersion", "sourceRevision",
-              "platform", "builderImage", "baseImage", "unpackImage",
+              "platform", "archiveSha256", "baseImage", "unpackImage",
           }
           if not isinstance(lock, dict):
               fail("not a JSON object")
           if set(lock) != expected:
               fail(f"fields must be exactly {sorted(expected)}, found {sorted(lock)}")
-          if type(lock["schemaVersion"]) is not int or lock["schemaVersion"] != 2:
+          if type(lock["schemaVersion"]) is not int or lock["schemaVersion"] != 3:
               fail("unsupported schemaVersion")
           for name in expected - {"schemaVersion"}:
               if not isinstance(lock[name], str) or not lock[name]:
@@ -65,52 +65,26 @@ jobs:
           if lock["repository"] != "protoslang/protos":
               fail("unexpected repository")
           number = r"(0|[1-9][0-9]*)"
-          if not re.fullmatch(rf"{number}\.{number}\.{number}-SNAPSHOT", lock["runtimeVersion"]):
-              fail("runtimeVersion must be a canonical numeric SNAPSHOT version")
+          if not re.fullmatch(rf"{number}\.{number}\.{number}", lock["runtimeVersion"]):
+              fail("runtimeVersion must be a canonical numeric release version")
           if not re.fullmatch(r"[0-9a-f]{40}", lock["sourceRevision"]):
               fail("sourceRevision must be a full lowercase 40-hex commit")
           if lock["platform"] != "linux/amd64":
               fail("platform must be linux/amd64")
+          if not re.fullmatch(r"[0-9a-f]{64}", lock["archiveSha256"]):
+              fail("archiveSha256 must be a full lowercase sha256 digest")
           pinned = r"[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}"
-          for name in ("builderImage", "baseImage", "unpackImage"):
+          for name in ("baseImage", "unpackImage"):
               if not re.fullmatch(pinned, lock[name]):
                   fail(f"{name} must be pinned by a full lowercase sha256 digest")
-          if not lock["builderImage"].startswith("ghcr.io/protoslang/protos-ci@sha256:"):
-              fail("builderImage must be the Protos CI builder")
 
           print(f"repository={lock['repository']}")
           print(f"version={lock['runtimeVersion']}")
           print(f"revision={lock['sourceRevision']}")
-          print(f"builder_image={lock['builderImage']}")
+          print(f"archive_sha256={lock['archiveSha256']}")
           print(f"base_image={lock['baseImage']}")
           print(f"unpack_image={lock['unpackImage']}")
           PY
-
-      - name: Checkout the locked Protos source revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: protoslang/protos
-          ref: ${{ steps.lock.outputs.revision }}
-          path: .ci-protos
-          persist-credentials: false
-
-      - name: Verify the Protos checkout identity
-        env:
-          REVISION: ${{ steps.lock.outputs.revision }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          head="$(git -C .ci-protos rev-parse HEAD)"
-          if [[ "$head" != "$REVISION" ]]; then
-            echo "Protos checkout HEAD $head does not match locked $REVISION" >&2
-            exit 1
-          fi
-          status="$(git -C .ci-protos status --porcelain --untracked-files=all)"
-          if [[ -n "$status" ]]; then
-            echo "Protos checkout is not clean:" >&2
-            echo "$status" >&2
-            exit 1
-          fi
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
@@ -119,87 +93,44 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Pull the locked Native builder image
+      - name: Download and verify the Protos Native release archive
         env:
-          BUILDER_IMAGE: ${{ steps.lock.outputs.builder_image }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! docker pull --platform linux/amd64 "$BUILDER_IMAGE"; then
-            echo "Locked builder image is not available to this repository: $BUILDER_IMAGE" >&2
-            echo "No other builder or credential is used." >&2
-            exit 1
-          fi
-
-      - name: Build the Protos Native distribution
-        env:
-          BUILDER_IMAGE: ${{ steps.lock.outputs.builder_image }}
+          REPOSITORY: ${{ steps.lock.outputs.repository }}
           VERSION: ${{ steps.lock.outputs.version }}
           REVISION: ${{ steps.lock.outputs.revision }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Only the Protos checkout is mounted; no registry token, Docker
-          # socket or website checkout enters the build container.
-          docker run --rm \
-            --platform linux/amd64 \
-            --user 0:0 \
-            --volume "$GITHUB_WORKSPACE/.ci-protos:/workspaces/protos" \
-            --workdir /workspaces/protos \
-            --env EXPECTED_VERSION="$VERSION" \
-            --env EXPECTED_REVISION="$REVISION" \
-            "$BUILDER_IMAGE" \
-            bash -euo pipefail -c '
-              git config --global --add safe.directory /workspaces/protos
-              head="$(git rev-parse HEAD)"
-              [[ "$head" == "$EXPECTED_REVISION" ]] || { echo "Unexpected source revision $head" >&2; exit 1; }
-              [[ -z "$(git status --porcelain --untracked-files=all)" ]] || { echo "Protos source is not clean" >&2; exit 1; }
-              pom_version="$(python3 -I -c "import sys, xml.etree.ElementTree as ET; r = ET.parse(\"pom.xml\").getroot(); ns = r.tag[:r.tag.index(\"}\") + 1] if r.tag.startswith(\"{\") else \"\"; print(r.find(ns + \"version\").text.strip())")"
-              [[ "$pom_version" == "$EXPECTED_VERSION" ]] || { echo "Maven version $pom_version does not match locked $EXPECTED_VERSION" >&2; exit 1; }
-              mvn -q clean
-              make build-native
-              python3 dist/build_native.py
-            '
-
-      - name: Verify the Native distribution archive
-        id: native
-        env:
-          VERSION: ${{ steps.lock.outputs.version }}
-          REVISION: ${{ steps.lock.outputs.revision }}
+          ARCHIVE_SHA256: ${{ steps.lock.outputs.archive_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
           name="protos-${VERSION}-native-linux-x86_64"
-          dir=".ci-protos/target/distributions"
-          archive="${name}.zip"
-          test -f "$dir/$archive" || { echo "Missing $dir/$archive" >&2; exit 1; }
-          test -f "$dir/$archive.sha256" || { echo "Missing $dir/$archive.sha256" >&2; exit 1; }
-          (cd "$dir" && sha256sum -c "$archive.sha256")
+          archive="dist-input/protos-native.zip"
+          mkdir -p dist-input
+          # Anonymous download; the committed checksum is the authority.
+          curl --fail --silent --show-error --location --proto '=https' --retry 3 \
+            --output "$archive" \
+            "https://github.com/${REPOSITORY}/releases/download/v${VERSION}/${name}.zip"
+          echo "${ARCHIVE_SHA256}  ${archive}" | sha256sum -c -
 
-          source_txt="$(unzip -p "$dir/$archive" "$name/SOURCE.txt")"
-          runtime_txt="$(unzip -p "$dir/$archive" "$name/RUNTIME.txt")"
+          source_txt="$(unzip -p "$archive" "$name/SOURCE.txt")"
+          runtime_txt="$(unzip -p "$archive" "$name/RUNTIME.txt")"
           require() {
             local text="$1" line="$2" file="$3"
             grep -Fxq -- "$line" <<<"$text" || { echo "$file lacks: $line" >&2; exit 1; }
           }
-          require "$source_txt" "artifact_kind=development-native-distribution" SOURCE.txt
-          require "$source_txt" "public_release=false" SOURCE.txt
+          require "$source_txt" "artifact_kind=public-prerelease" SOURCE.txt
+          require "$source_txt" "public_release=true" SOURCE.txt
+          require "$source_txt" "release_version=${VERSION}" SOURCE.txt
+          require "$source_txt" "release_tag=v${VERSION}" SOURCE.txt
           require "$source_txt" "implementation_version=${VERSION}" SOURCE.txt
           require "$source_txt" "source_revision=${REVISION}" SOURCE.txt
           require "$source_txt" "source_dirty=false" SOURCE.txt
           require "$source_txt" "source_repository=https://github.com/protoslang/protos" SOURCE.txt
-          require "$runtime_txt" "artifact_kind=development-native-distribution" RUNTIME.txt
+          require "$runtime_txt" "artifact_kind=public-prerelease" RUNTIME.txt
           require "$runtime_txt" "distribution_format=protos-native-image-posix-v1" RUNTIME.txt
           require "$runtime_txt" "native_runtime_kind=graalvm-native-image-truffle" RUNTIME.txt
           require "$runtime_txt" "external_java_required=false" RUNTIME.txt
           require "$runtime_txt" "target_os=linux" RUNTIME.txt
           require "$runtime_txt" "target_arch=x86_64" RUNTIME.txt
-
-          mkdir -p dist-input
-          cp "$dir/$archive" dist-input/protos-native.zip
-          sha256="$(sha256sum dist-input/protos-native.zip | cut -d' ' -f1)"
-          [[ "$sha256" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid archive checksum" >&2; exit 1; }
-          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
 
       - name: Prepare website data
         shell: bash
@@ -239,7 +170,7 @@ jobs:
             BASE_IMAGE=${{ steps.lock.outputs.base_image }}
             UNPACK_IMAGE=${{ steps.lock.outputs.unpack_image }}
             NATIVE_DIST_VERSION=${{ steps.lock.outputs.version }}
-            NATIVE_DIST_SHA256=${{ steps.native.outputs.sha256 }}
+            NATIVE_DIST_SHA256=${{ steps.lock.outputs.archive_sha256 }}
             NATIVE_DIST_SOURCE_REVISION=${{ steps.lock.outputs.revision }}
 
       - name: Record immutable production reference
@@ -258,7 +189,7 @@ jobs:
         env:
           VERSION: ${{ steps.lock.outputs.version }}
           REVISION: ${{ steps.lock.outputs.revision }}
-          NATIVE_SHA256: ${{ steps.native.outputs.sha256 }}
+          NATIVE_SHA256: ${{ steps.lock.outputs.archive_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -299,7 +230,7 @@ jobs:
           echo "NATIVE_PROVENANCE_LABELS: PASS"
 
           {
-            echo "### WEB016 production image (not deployed)"
+            echo "### Production image (not deployed)"
             echo
             echo '```text'
             echo "$IMMUTABLE_IMAGE_REF"
@@ -307,7 +238,7 @@ jobs:
             echo
             echo "- Website source commit: \`${GITHUB_SHA}\`"
             echo "- Protos source revision: \`${REVISION}\`"
-            echo "- Protos implementation version: \`${VERSION}\` (development SNAPSHOT, not a public release)"
+            echo "- Protos release: \`v${VERSION}\`"
             echo "- Native archive SHA-256: \`${NATIVE_SHA256}\`"
             echo
             echo "Deployment authority: **manifest digest** above."

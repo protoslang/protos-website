@@ -70,7 +70,7 @@ supported or fallback production path.
 - The production image is Linux amd64 only, runs as a non-root user with
   read-only application files, contains no JVM and no Node process, and is
   built only from a verified Native distribution with explicit provenance
-  (a locked development SNAPSHOT build or an explicit public prerelease).
+  (the locked official Protos release archive).
 - The registry workflow may publish a full commit-SHA tag for discovery, but a
   mutable tag is never deployment authority; deployment consumes an immutable
   manifest digest.
@@ -99,13 +99,12 @@ supported or fallback production path.
 
 Approved delivery contract:
 
-- A verified Protos Native development SNAPSHOT distribution is an admitted
-  website image input when its exact source revision and implementation
-  version are selected by the committed `protos-runtime.lock.json`. Publishing
-  a Protos language release is not a prerequisite for a runtime update.
-- The `publish-image` workflow is authorized to build the Native distribution
-  from that exact revision with the locked digest-pinned builder, construct
-  the website image and publish it to GHCR automatically after pushes.
+- The website runs an official Protos release (WEB021). The committed
+  `protos-runtime.lock.json` selects its version, source revision and Native
+  archive SHA-256. A runtime update requires a published Protos release.
+- The `publish-image` workflow is authorized to download that exact release
+  archive anonymously, verify it against the lock, construct the website image
+  and publish it to GHCR automatically after pushes. It does not build Protos.
 - Automatic registry publication is not authorization for deployment. The
   immutable manifest digest is the only deployment authority; production
   operations (including mafalda) remain manual and separately authorized.

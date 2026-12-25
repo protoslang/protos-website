@@ -19,8 +19,8 @@
 #                                  (container-private backend; never published
 #                                  directly: Traefik is the only ingress)
 #
-# The automated workflow selects the locked SNAPSHOT source-build route
-# (protos-runtime.lock.json). Deployment and cutover belong to WEB016-E.
+# The automated workflow supplies the official release archive selected by
+# protos-runtime.lock.json. Deployment is manual and separately authorized.
 
 ARG BASE_IMAGE
 ARG UNPACK_IMAGE
