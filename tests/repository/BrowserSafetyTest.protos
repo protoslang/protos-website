@@ -96,6 +96,20 @@ tests: [
             Assertions.require(Text.contains(body, link))
         }
     }),
+    Test("license FAQ is reachable and links its authorities", (environment) => {
+        fs: environment.filesystem
+        // Footer of every page, including the homepage.
+        Assertions.require(Text.contains(R.readText(fs, "assets/shell/body-end.html"), "href=\"/license/\""))
+        faq: R.readText(fs, "content/license/index.md")
+        for(link in Array(
+            "https://github.com/protoslang/protos/blob/main/LICENSE.TXT",
+            "https://opensource.org/license/APL-1.0"
+        )) {
+            // Authoritative link <link>.
+            Assertions.require(Text.contains(faq, link))
+        }
+        Assertions.require(Text.contains(faq, "not legal advice"))
+    }),
     Test("canonical origin", (environment) => {
         config: R.readText(environment.filesystem, "Site/Config.protos")
         Assertions.require(Text.contains(config, "publicOrigin: \"https://www.protoslang.com\""))

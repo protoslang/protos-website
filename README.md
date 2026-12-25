@@ -478,7 +478,7 @@ deployment.
   keep non-ASCII text). Exact parity with the previous site's anchors for
   every Unicode and punctuation case has not been validated.
 - Fixed pages: `/`, `/learn/…`, `/reference/…`, `/design/`, `/community/`,
-  `/community/news/`, `/docs/live/` (server-rendered catalog with
+  `/community/news/`, `/license/`, `/docs/live/` (server-rendered catalog with
   `family`/`filter`), four changelog pages under
   `/reference/language/changelog/`, `/reference/standard-library/api/` and
   `/reference/standard-library/source/`.

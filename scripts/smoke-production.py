@@ -36,7 +36,7 @@ ORIGIN = "https://www.protoslang.com"
 MAX_BODY = 8 * 1024 * 1024
 FIXED_PAGES = ["/", "/learn/", "/learn/getting-started/", "/learn/guide/", "/learn/tutorials/",
                "/learn/examples/", "/reference/", "/reference/language/", "/reference/standard-library/",
-               "/design/", "/community/", "/community/news/",
+               "/design/", "/community/", "/community/news/", "/license/",
                "/reference/language/changelog/protos-spec-changelog-01041-01099/",
                "/reference/language/changelog/protos-spec-changelog-01100-01199/",
                "/reference/language/changelog/protos-spec-changelog-01200-01299/",

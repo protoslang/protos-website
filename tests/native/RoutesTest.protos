@@ -787,6 +787,9 @@ tests: [
         Assertions.require(!Text.contains(urls, "AGENTS.md"))
         // No API URLs.
         Assertions.require(!Text.contains(urls, "/api/"))
+        // License FAQ is routed and crawlable.
+        Assertions.require(Routes.editorialRoutes["/license/"] == "license")
+        Assertions.require(Text.contains(Sitemap.urls(Routes.fixedPublicPaths, catalog), "https://www.protoslang.com/license/"))
         // No fabricated lastmod.
         Assertions.require(!Text.contains(urls, "lastmod"))
     }),

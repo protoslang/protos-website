@@ -63,6 +63,12 @@ actionable work.
 A design idea does not need to become an Issue until there is a concrete problem
 or outcome worth tracking.
 
+## License
+
+Protos is open source under the Adaptive Public License 1.0. The
+[license FAQ](/license/) explains what that means for applications, hosted
+services, modified runtimes, and redistribution.
+
 ## Contributing
 
 Read the

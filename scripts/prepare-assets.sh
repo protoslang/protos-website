@@ -47,7 +47,7 @@ public=(apple-touch-icon.png favicon-16x16.png favicon-32x32.png favicon.ico
 shell=(head-start.html head-end.html body-start.html body-end.html)
 content=(learn/index.md learn/{getting-started,guide,tutorials,examples}/index.md
     reference/index.md reference/{language,standard-library}/index.md
-    design/index.md community/index.md
+    design/index.md community/index.md license/index.md
     reference/language/changelog/protos-spec-changelog-{0.1.041-0.1.099,0.1.100-0.1.199,0.1.200-0.1.299,0.1.300-0.1.399}/index.md)
 fixed=()
 for name in "${public[@]}"; do fixed+=("public/$name"); done

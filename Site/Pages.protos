@@ -81,7 +81,8 @@ navigation: [
     ["Design", [["Design", "/design/"]]],
     ["Community", [
         ["Community", "/community/"],
-        ["News", "/community/news/"]
+        ["News", "/community/news/"],
+        ["License FAQ", "/license/"]
     ]]
 ]
 
