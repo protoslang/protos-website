@@ -83,6 +83,10 @@ repository renders, navigates and serves it without maintaining a content fork.
 - **Browser JavaScript** (`public/assets/site.js`) only enhances: menu, theme,
   copy button, list filtering and release link refresh. Pages are complete
   without JavaScript.
+- **Asset versions**: pages refer to `site.js`, `site.css` and `highlight.css`
+  as `?v=<first 16 hex digits of the SHA-256>`, added when the prepared data is
+  loaded. The current version is served as immutable; an unversioned or other
+  version receives the current file, cached for one hour.
 
 ### Provenance
 

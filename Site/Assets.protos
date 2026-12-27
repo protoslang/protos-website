@@ -32,6 +32,33 @@ publicAssets: [
     ["/assets/site.js", ["public", "assets", "site.js"], "text/javascript; charset=utf-8"]
 ]
 
+// Assets referenced by the shell with a content version (`?v=`), so a page
+// never runs with a script or stylesheet cached from an earlier release.
+versionedPaths: [
+    "/assets/site.css",
+    "/assets/highlight.css",
+    "/assets/site.js"
+]
+
+versionCharacters: 16
+
+contentVersion: (path, sha256Hex) => {
+    if(!Arrays.contains(versionedPaths, path)) { ^null }
+    Text.slice(sha256Hex, 0, versionCharacters)
+}
+
+// Adds the content version to every quoted versioned path of a shell segment.
+versionReferences: (text, assets) => {
+    result: text
+    for(path in versionedPaths) {
+        if(assets.containsKey(path)) {
+            result = Text.replaceAll(result, "\"" + path + "\"",
+                "\"" + path + "?v=" + assets[path].version + "\"")
+        }
+    }
+    result
+}
+
 shellFiles: [
     ["headStart", ["shell", "head-start.html"]],
     ["headEnd", ["shell", "head-end.html"]],
@@ -128,13 +155,14 @@ load: (filesystem) => {
                 bytes: bytes
                 contentType: entry[2]
                 etag: Http.etag(verifiedDigest)
+                version: contentVersion(entry[0], verifiedDigest)
             }
         }
     })
     shell: Map()
     shellFiles.each((entry) => {
         text: readVerifiedText(filesystem, inventory, entry[1], Config.assets.maxShellSegmentBytes)
-        if(text == null) { missing = Text.join(entry[1], "/") } else { shell[entry[0]] = text }
+        if(text == null) { missing = Text.join(entry[1], "/") } else { shell[entry[0]] = versionReferences(text, assets) }
     })
     content: Map()
     contentFiles.each((entry) => {

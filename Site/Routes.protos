@@ -776,15 +776,27 @@ newsPage: (worker, request) => {
     })
 }
 
-assetResponse: (worker, request, path) => {
+// A versioned asset admits only `?v=<16 hex>`. The current version is cached
+// for good; another one (a page from before or after an update) receives the
+// current bytes with the ordinary short lifetime.
+assetResponse: (worker, request, admitted) => {
+    path: admitted.path
     if(!worker.assets.containsKey(path)) {
         asset: worker.call("asset", path)
         if(asset == null) { ^null }
         worker.assets[path] = asset
     }
     asset: worker.assets[path]
-    if(Http.notModified(request, asset.etag)) { ^Http.notModifiedResponse(asset.etag, Http.cacheControl["asset"]) }
-    Http.response(200, asset.contentType, Http.cacheControl["asset"], asset.bytes, Array(Array("ETag", Http.latin1(asset.etag))))
+    lifetime: Http.cacheControl["asset"]
+    if(admitted.hasQuery) {
+        requested: Http.queryValue(admitted, "v")
+        if(asset.version == null || admitted.query.size() != 1 || !Http.isLowerHex(requested, 16)) {
+            ^Http.plainError(400, "Unexpected query")
+        }
+        if(requested == asset.version) { lifetime = Http.cacheControl["versionedAsset"] }
+    }
+    if(Http.notModified(request, asset.etag)) { ^Http.notModifiedResponse(asset.etag, lifetime) }
+    Http.response(200, asset.contentType, lifetime, asset.bytes, Array(Array("ETag", Http.latin1(asset.etag))))
 }
 
 // Fixed routes through the Standard Library Router (GET and HEAD).
@@ -848,11 +860,8 @@ dispatch: (worker, router, request) => {
     if(Arrays.contains(apiPaths, path)) { ^apiDispatch(worker, request, admitted) }
     if(!Http.isRead(request)) { ^Http.methodNotAllowed("GET, HEAD", "Method not allowed") }
     if(path == "/healthz") { ^healthResponse(worker) }
-    asset: assetResponse(worker, request, path)
-    if(asset != null) {
-        if(admitted.hasQuery) { ^Http.plainError(400, "Unexpected query") }
-        ^asset
-    }
+    asset: assetResponse(worker, request, admitted)
+    if(asset != null) { ^asset }
     hasPageQuery: admitted.hasQuery && pageQueryNames(admitted).size() > 0
     if(Arrays.contains(routedPaths, path)) {
         if(!Arrays.contains(fixedPublicPaths, path)) {

@@ -13,6 +13,7 @@ Routes: import("../../Site/Routes.protos")
 Catalog: import("../../Site/Catalog.protos")
 Documents: import("../../Site/Documents.protos")
 Http: import("../../Site/Http.protos")
+Assets: import("../../Site/Assets.protos")
 Service: import("../../Site/Service.protos")
 Upstreams: import("../../Site/Upstreams.protos")
 F: import("./Fixtures.protos")
@@ -590,6 +591,49 @@ tests: [
         Assertions.require(site.shell == "shell")
         // Site content.
         Assertions.require(site.content == "content")
+    }),
+    Test("versioned assets", () => {
+        digest: Text.repeat("0123456789abcdef", 4)
+        current: "0123456789abcdef"
+        // Only the script and stylesheets are versioned.
+        Assertions.require(Assets.contentVersion("/assets/site.js", digest) == current)
+        Assertions.require(Assets.contentVersion("/favicon.ico", digest) == null)
+
+        service: fixtureService()
+        for(path in Array("/assets/site.js", "/favicon.ico")) {
+            service.prepared.assets[path] = {
+                bytes: Support.utf8("content")
+                contentType: "text/plain"
+                etag: Http.etag(digest)
+                version: Assets.contentVersion(path, digest)
+            }
+        }
+        // The shell reference carries the version; other text is unchanged.
+        Assertions.require(Assets.versionReferences(
+            "<script src=\"/assets/site.js\"></script><a href=\"/favicon.ico\">",
+            service.prepared.assets
+        ) == "<script src=\"/assets/site.js?v=" + current + "\"></script><a href=\"/favicon.ico\">")
+
+        dispatch: fixtureDispatcher(service)
+        expectLifetime: (path, lifetime) => {
+            response: dispatch(requestFor(path))
+            Assertions.require(response.status == 200)
+            Assertions.require(Http.headerValue(response.headers, "Cache-Control") == Http.cacheControl[lifetime])
+        }
+        expectLifetime("/assets/site.js", "asset")
+        expectLifetime("/assets/site.js?v=" + current, "versionedAsset")
+        // A page from another release still receives the asset, briefly cached.
+        expectLifetime("/assets/site.js?v=ffffffffffffffff", "asset")
+
+        for(path in Array(
+            "/assets/site.js?v=short",
+            "/assets/site.js?x=1",
+            "/assets/site.js?utm_source=x",
+            "/assets/site.js?v=" + current + "&x=1",
+            "/favicon.ico?v=" + current
+        )) {
+            Assertions.require(dispatch(requestFor(path)).status == 400)
+        }
     }),
     Test("health endpoint returns readiness", () => {
         ready: false

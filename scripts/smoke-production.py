@@ -22,6 +22,7 @@ Results are printed as PASS/FAIL lines; nothing is claimed beyond them.
 
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import re
 import sys
@@ -206,6 +207,15 @@ class Harness:
             if ok and etag:
                 again, _, again_body = self.request("GET", path, {"If-None-Match": etag})
                 self.check(again == 304 and again_body == b"", "conditional 304 %s" % path)
+
+        _, _, home = self.request("GET", "/")
+        for path in ("/assets/site.css", "/assets/highlight.css", "/assets/site.js"):
+            _, _, plain = self.request("GET", path)
+            reference = "%s?v=%s" % (path, hashlib.sha256(plain).hexdigest()[:16])
+            self.check(('"%s"' % reference).encode() in home, "versioned reference %s" % path)
+            status, headers, body = self.request("GET", reference)
+            self.check(status == 200 and body == plain and "immutable" in headers.get("cache-control", ""),
+                       "versioned asset %s" % path)
 
     # 4 API contracts
     def apis(self):

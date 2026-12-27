@@ -121,6 +121,7 @@ cacheControl: %{
     "none": "no-store"
     "page": "public, max-age=300"
     "asset": "public, max-age=3600"
+    "versionedAsset": "public, max-age=31536000, immutable"
     "unavailable": "no-store"
 }
 
