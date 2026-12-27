@@ -1,10 +1,10 @@
 {
   "schemaVersion": 3,
   "repository": "protoslang/protos",
-  "runtimeVersion": "0.5.7",
-  "sourceRevision": "f112e311ae55a5a2cc15c7c8e750e7dade773b72",
+  "runtimeVersion": "0.5.22",
+  "sourceRevision": "30b1962ebe3036132f4124c331e59b71af3bc73d",
   "platform": "linux/amd64",
-  "archiveSha256": "8035ef8371427a6046e8f330547ab3148a065b399f4d472413ed42ac6e64ab34",
+  "archiveSha256": "b92b2eece9d60d812178c4976488e252845247958732f280da1fefde13d7593d",
   "baseImage": "docker.io/library/ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
   "unpackImage": "docker.io/library/busybox@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4"
 }
