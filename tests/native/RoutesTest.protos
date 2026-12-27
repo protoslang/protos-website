@@ -15,6 +15,8 @@ Documents: import("../../Site/Documents.protos")
 Http: import("../../Site/Http.protos")
 Assets: import("../../Site/Assets.protos")
 Service: import("../../Site/Service.protos")
+Cache: import("../../Site/Cache.protos")
+Config: import("../../Site/Config.protos")
 Upstreams: import("../../Site/Upstreams.protos")
 F: import("./Fixtures.protos")
 Json: import("../../Site/Json.protos")
@@ -2462,8 +2464,10 @@ tests: [
         worker.site = fixtureService().site()
         state: "fresh"
 
+        worker.sharePage = (key, payload) => { null }
         worker.call = (operation, ...arguments) => {
             if(operation == "asset") { ^null }
+            if(operation == "renderedPage") { ^null }
             if(operation == "catalog") {
                 ^{
                     status: "ok"
@@ -2550,6 +2554,182 @@ tests: [
             changedTag == Http.etag(Text.sha256Hex(changed.body))
         )
     }),
+    Test("Workers share rendered canonical documents", () => {
+        service: fixtureService()
+        // Refused refreshes keep the stale catalog without external work.
+        control: controlledRefresh(service)
+        control.refuse = true
+        instant: 0
+        service.now = () => { instant }
+
+        snapshot: Catalog.normalizeCommit(
+            Json.parseBytes(F.commit, 1048576)
+        )
+        admitted: Catalog.admitTree(snapshot, F.tree)
+        Assertions.require(admitted.ok)
+        catalog: admitted.catalog
+
+        path: "spec/PROTOS_LANGUAGE_SPEC.md"
+        descriptor: Documents.select(catalog, path)
+        normalized: Documents.normalize(
+            descriptor, 200, Support.utf8(F.source)
+        )
+        Assertions.require(normalized.ok)
+
+        service.metadata.insert("catalog",
+            service.metadata.nextGeneration("catalog"), snapshot.revision,
+            {
+                snapshot: snapshot
+                catalog: catalog
+            },
+            1, 0, 10, 100)
+        sourceKey: Documents.cacheKey(descriptor)
+        service.sources.insert(sourceKey,
+            service.sources.nextGeneration(sourceKey), descriptor.blobSha,
+            normalized.document, 15, 0, 100, 100)
+
+        // One entry per handed-over render.
+        renders: 0
+        workerFor: (afterLookup) => {
+            worker: Routes.makeWorker(null)
+            worker.sharePage = (key, payload) => {
+                renders = renders + 1
+                Assertions.require(service.storeRenderedPage(key, payload))
+                null
+            }
+            worker.call = (operation, ...arguments) => {
+                if(operation == "site") { ^service.site() }
+                if(operation == "asset") { ^null }
+                if(operation == "catalog") {
+                    ^service.catalog(arguments[0], arguments[1])
+                }
+                if(operation == "document") {
+                    ^service.document(arguments[0], arguments[1])
+                }
+                if(operation == "renderedPage") {
+                    found: service.renderedPage(arguments[0])
+                    afterLookup(worker)
+                    ^found
+                }
+                Error { message: "Unexpected operation" }.signal()
+            }
+            worker
+        }
+
+        url: "/docs/document/" + path
+        firstWorker: workerFor((worker) => {
+            // An overlapping request loses the catalog during the wait.
+            worker.catalog = null
+            worker.catalogState = null
+        })
+        first: Routes.makeDispatcher(firstWorker)(requestFor(url))
+        Assertions.require(first.status == 200)
+        Assertions.require(renders == 1)
+        Assertions.require(service.pages.size() == 1)
+        Assertions.require(service.health().pageEntries == 1)
+        // The page still identifies its exact commit.
+        Assertions.require(Text.contains(
+            Text.decodeExact(first.body), snapshot.revision
+        ))
+        tag: Http.headerValue(first.headers, "ETag")
+
+        // Another Worker answers with the same bytes, without rendering.
+        secondWorker: workerFor((worker) => { null })
+        secondDispatch: Routes.makeDispatcher(secondWorker)
+        second: secondDispatch(requestFor(url))
+        Assertions.require(second.status == 200)
+        Assertions.require(renders == 1)
+        Assertions.require(Http.headerValue(second.headers, "ETag") == tag)
+        Assertions.require(
+            Text.decodeExact(second.body) == Text.decodeExact(first.body)
+        )
+
+        // A Worker without its own copy also answers conditional requests.
+        conditional: requestFor(url)
+        conditional.headers = Array(Http.header("If-None-Match", tag))
+        thirdWorker: workerFor((worker) => { null })
+        Assertions.require(
+            Routes.makeDispatcher(thirdWorker)(conditional).status == 304
+        )
+        Assertions.require(renders == 1)
+
+        // The catalog state remains part of the identity.
+        instant = 10
+        stale: secondDispatch(requestFor(url))
+        Assertions.require(stale.status == 200)
+        Assertions.require(renders == 2)
+        Assertions.require(Http.headerValue(stale.headers, "ETag") != tag)
+        Assertions.require(service.pages.size() == 2)
+    }),
+    Test("overlapping requests in one Worker render a document once", () => {
+        worker: Routes.makeWorker(null)
+        shares: 0
+        renders: 0
+        produce: () => {
+            renders = renders + 1
+            Support.utf8("page")
+        }
+        worker.sharePage = (key, payload) => {
+            shares = shares + 1
+            null
+        }
+        overlapping: true
+        worker.call = (operation, ...arguments) => {
+            Assertions.require(operation == "renderedPage")
+            // Another request completes while the first one waits.
+            if(overlapping) {
+                overlapping = false
+                Routes.sharedPayload(worker, "page:a", "a", produce)
+            }
+            null
+        }
+
+        payload: Routes.sharedPayload(worker, "page:a", "a", produce)
+        Assertions.require(Text.decodeExact(payload.bytes) == "page")
+        Assertions.require(renders == 1)
+        Assertions.require(shares == 1)
+
+        // A page over the limit is neither retained nor shared.
+        Assertions.require(
+            Routes.sharedPayload(worker, "page:b", "b", () => { null }) == null
+        )
+        Assertions.require(shares == 1)
+    }),
+    Test("shared pages respect byte and entry limits", () => {
+        service: fixtureService()
+        Assertions.require(service.pages.maxBytes == Config.caches.sharedPageBytes)
+        Assertions.require(service.pages.maxEntries == Config.caches.sharedPageEntries)
+        service.pages = Cache.makeCache("pages", 100, 2)
+
+        store: (key, size) => {
+            service.storeRenderedPage(key, {
+                bytes: Support.utf8(Support.repeat("x", size))
+                tag: "0123456789"
+            })
+        }
+
+        Assertions.require(store("page:a", 20))
+        Assertions.require(store("page:b", 20))
+        // Bytes and validator are both counted.
+        Assertions.require(service.pages.totalBytes == 60)
+        Assertions.require(service.renderedPage("page:a").bytes.size() == 20)
+
+        // Entry limit: the least recently used page leaves.
+        Assertions.require(store("page:c", 20))
+        Assertions.require(service.pages.size() == 2)
+        Assertions.require(service.renderedPage("page:b") == null)
+        Assertions.require(service.renderedPage("page:a") != null)
+
+        // Byte limit: both remaining pages leave.
+        Assertions.require(store("page:d", 80))
+        Assertions.require(service.pages.size() == 1)
+        Assertions.require(service.pages.totalBytes == 90)
+
+        // A page over the whole budget is refused; the others stay.
+        Assertions.require(!store("page:e", 91))
+        Assertions.require(service.renderedPage("page:e") == null)
+        Assertions.require(service.renderedPage("page:d") != null)
+    }),
     Test("representative canonical document renders exact stable bytes", () => {
         snapshot: Catalog.normalizeCommit(
             Json.parseBytes(F.commit, 1048576)
@@ -2592,8 +2772,10 @@ tests: [
         dispatcherFor: () => {
             worker: Routes.makeWorker(null)
             worker.site = fixtureService().site()
+            worker.sharePage = (key, payload) => { null }
             worker.call = (operation, ...arguments) => {
                 if(operation == "asset") { ^null }
+                if(operation == "renderedPage") { ^null }
                 if(operation == "catalog") {
                     ^{
                         status: "ok"

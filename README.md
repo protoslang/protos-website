@@ -55,6 +55,13 @@ repository renders, navigates and serves it without maintaining a content fork.
   the snapshot revalidated by the RootActor after source retrieval. Arbitrary
   search filters and error responses are not admitted. HTML, XML and JSON share
   the existing entry and byte budgets; upstream limits are unchanged.
+- **Shared canonical documents**: the RootActor also keeps the rendered
+  canonical documents in one bounded cache, so a page rendered by one Worker
+  serves all of them. A Worker without its own copy asks the RootActor before
+  rendering, and hands over the bytes and ETag of a new render with a one-way
+  message. The key holds the exact revision, path, blob and catalog state.
+  Rendering stays in the Workers. Two Workers that miss the same page at the
+  same time can still render it once each.
 - **Demand-driven refresh** returns fresh data immediately. An admissible
   stale entry is returned without waiting for the refresh Future; the RootActor
   starts or joins the existing single refresh for that key. Home and news may
@@ -147,7 +154,9 @@ Optional brief application-level request logging:
 
 The default is LOG=off. Brief logging records the method, bounded
 admitted path without query parameters and application response status,
-or ERROR when dispatch signals an Error. The RootActor owns the writer.
+or ERROR when dispatch signals an Error. It also records one RENDER line,
+with the page identity and size, each time a Worker renders a canonical
+document. The RootActor owns the writer.
 No visitor IPs, cookies, headers or request/response bodies are logged.
 This is not a wire-level access log.
 
@@ -553,7 +562,8 @@ gVisor. The workflow publishes the image as
 Initial policy values in `Site/Config.protos` (not measured capacity): 2
 Workers, 16 connections, 1024 catalog documents, 16384 tree entries / 4 MiB
 tree, 512 KiB per source, 4 MiB per page, 16 MiB / 256 source cache entries,
-8 MiB / 64 rendered pages per Worker, 15 minutes freshness, 24 hours maximum
+8 MiB / 64 rendered pages per Worker, 16 MiB / 128 rendered canonical
+documents shared by the Workers, 15 minutes freshness, 24 hours maximum
 stale age, one refresh per key, four concurrent external operations, 40 GitHub
 REST requests per rolling hour, 5 s observation deadline. They require
 validation.

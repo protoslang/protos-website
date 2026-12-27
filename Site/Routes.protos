@@ -13,7 +13,8 @@
 // Rendering discipline: every RootActor request needed for a representation
 // happens first; the final page-cache lookup, rendering and cache publication
 // then run without suspension, so overlapping requests in one Worker cannot
-// interleave inside that segment.
+// interleave inside that segment. A rendered canonical document is handed to
+// the RootActor afterwards, by a one-way message.
 
 Router: import("std:http/router").Router
 Arrays: import("std:collections/array")
@@ -114,6 +115,13 @@ makeWorker: (data) => {
 
         call: (operation, ...arguments) => { this.data.request(operation, ...arguments).value() }
 
+        // Shares a rendered document with the other Workers. One-way: it does
+        // not suspend, and a failure only means that the page is not shared.
+        sharePage: (key, payload) => {
+            Error.handle(() => { this.data.send("storeRenderedPage", key, payload) }, (error) => { null })
+            null
+        }
+
         homeReplies: () => {
             dataRef: this.data
             collectHomeReplies((operation) => {
@@ -201,23 +209,54 @@ representationPayload: (worker, key, identity, withValidator, produce) => {
         Http.etag(Text.sha256Hex(bytes))
     } else { null }
 
-    cost: bytes.size()
-    if(tag != null) { cost = cost + tag.size() }
-
     payload: {
         bytes: bytes
         tag: tag
     }
 
+    retainPayload(worker, key, identity, payload)
+    payload
+}
+
+retainPayload: (worker, key, identity, payload) => {
+    cost: payload.bytes.size()
+    if(payload.tag != null) { cost = cost + payload.tag.size() }
+
     worker.pages.insert(key, null, identity, payload,
         cost, 0, 9223372036854775807, 9223372036854775807)
+}
 
+// Representation shared by all Workers: the Worker's own copy, then the
+// RootActor's, then a render. The RootActor request may suspend, so `produce`
+// must use only values captured before this call.
+sharedPayload: (worker, key, identity, produce) => {
+    cached: worker.pages.lookup(key, 0)
+    if(cached.state != "missing") { ^cached.entry.payload }
+
+    shared: worker.call("renderedPage", key)
+    if(shared != null) {
+        retainPayload(worker, key, identity, shared)
+        ^shared
+    }
+
+    // --- No suspension from here to publication. ---
+    // An overlapping request may have rendered the page during the wait;
+    // representationPayload then finds it and does not render again.
+    rendered: false
+    payload: representationPayload(worker, key, identity, true, () => {
+        rendered = true
+        produce()
+    })
+    if(rendered && payload != null) { worker.sharePage(key, payload) }
     payload
 }
 
 cachedRepresentation: (worker, request, key, identity, contentType, produce) => {
-    payload: representationPayload(worker, key, identity, true, produce)
+    payloadResponse(request, contentType,
+        representationPayload(worker, key, identity, true, produce))
+}
 
+payloadResponse: (request, contentType, payload) => {
     if(payload == null) {
         ^Http.plainError(503, "Representation exceeds the page limit")
     }
@@ -454,22 +493,21 @@ documentPage: (worker, request, path) => {
     if(loaded.status != "ok") { ^errorPage(worker, request, 503, "/docs/document/" + path) }
     site: worker.siteData()
     if(site == null) { ^Http.plainError(503, "Service starting") }
-    // --- No suspension from here to publication. ---
+    // Captured together: the shared lookup may suspend, and an overlapping
+    // request may then replace the Worker's catalog and state.
     catalog: worker.catalog
+    state: worker.catalogState
     document: loaded.document
     if(document.revision != catalog.revision) { ^errorPage(worker, request, 503, "/docs/document/" + path) }
-    key: "page:" + catalog.revision + ":" + path + ":" + document.blobSha + ":" + worker.catalogState
-    // Cache the rendered bytes together with their content-derived validator.
-    response: cachedRepresentation(worker, request, key, catalog.revision,
-        Http.contentTypes["html"], () => {
-            rendered: Render.page(site.shell,
-                Pages.document(catalog, worker.catalogState, document))
-            if(rendered.ok) { rendered.bytes } else { null }
-        })
-    if(response.status == 503) {
-        ^errorPage(worker, request, 503, "/docs/document/" + path)
-    }
-    response
+    key: "page:" + catalog.revision + ":" + path + ":" + document.blobSha + ":" + state
+    // The rendered bytes travel together with their content-derived validator.
+    payload: sharedPayload(worker, key, catalog.revision, () => {
+        rendered: Render.page(site.shell,
+            Pages.document(catalog, state, document))
+        if(rendered.ok) { rendered.bytes } else { null }
+    })
+    if(payload == null) { ^errorPage(worker, request, 503, "/docs/document/" + path) }
+    payloadResponse(request, Http.contentTypes["html"], payload)
 }
 
 // ---------------------------------------------------------------------------

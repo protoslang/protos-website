@@ -52,6 +52,9 @@ caches: {
     sourceEntries: 256
     workerHtmlBytes: 8388608
     workerHtmlEntries: 64
+    // Rendered canonical documents shared by the Workers (RootActor-owned).
+    sharedPageBytes: 16777216
+    sharedPageEntries: 128
     freshNanoseconds: 15 * nanosecondsPerMinute
     maxStaleNanoseconds: 24 * nanosecondsPerHour
     refreshesPerKey: 1

@@ -77,6 +77,8 @@ make: (capabilities, handlerRef, output) => {
 
         metadata: Cache.makeCache("metadata", 16777216, 64)
         sources: Cache.makeCache("sources", Config.caches.sourceBytes, Config.caches.sourceEntries)
+        // Canonical documents rendered by any Worker.
+        pages: Cache.makeCache("pages", Config.caches.sharedPageBytes, Config.caches.sharedPageEntries)
         backoff: Cache.makeBackoff()
         inFlight: Cache.makeInFlight(Config.caches.sourceEntries + 16)
         // key -> { generation, descriptor } for source refreshes.
@@ -175,6 +177,7 @@ make: (capabilities, handlerRef, output) => {
                 outbound: if(owner.upstreams == null) { null } else { owner.upstreams.snapshot() }
                 metadataEntries: owner.metadata.size()
                 sourceEntries: owner.sources.size()
+                pageEntries: owner.pages.size()
                 inFlight: owner.inFlight.size()
             }
         }
@@ -194,6 +197,27 @@ make: (capabilities, handlerRef, output) => {
                 shell: owner.prepared.shell
                 content: owner.prepared.content
             }
+        }
+
+        // ------------------------------------------------------------------
+        // Rendered canonical documents
+        //
+        // Workers render; this Actor only stores and returns the bytes and
+        // their validator. The key carries the exact revision, path, blob
+        // and catalog state, so an entry never needs to expire.
+
+        renderedPage: (key) => {
+            entry: this.pages.lookup(key, 0).entry
+            if(entry == null) { null } else { entry.payload }
+        }
+
+        // One-way message, sent once per render. Answers true when retained.
+        storeRenderedPage: (key, payload) => {
+            size: payload.bytes.size()
+            if(this.briefLog) { this.report("RENDER " + key + " " + Text.decimal(size) + "B") }
+            if(size > Config.documents.maxPageBytes) { ^false }
+            this.pages.insert(key, null, key, payload, size + payload.tag.size(),
+                0, 9223372036854775807, 9223372036854775807)
         }
 
         // ------------------------------------------------------------------
