@@ -6,10 +6,11 @@
 #   make test    functional + repository + transport groups (standard Protos Test Tool)
 #   make test-performance  offline performance workloads (serial, timed)
 #   make smoke   integrated local validation against a running service
+#   make runtime-overlay PROTOS_REVISION=<commit>  locked release + newer .protos files
 #   make clean   remove generated preparation outputs only
 #
-# No target rebuilds Protos, runs the Protos repository suite, or requires a
-# published release.
+# No target rebuilds Protos or runs the Protos repository suite. Only
+# runtime-overlay requires a published release.
 
 PROTOS ?= protos
 LOG ?= off
@@ -35,11 +36,12 @@ TRANSPORT_TEST_ARGS ?=
 TEST_ARGS ?=
 LIST_GROUP ?= default
 
-.PHONY: help prepare prepare-assets run check test test-aggregate-guard test-tool-check test-native test-repository test-acceptance test-performance test-list test-transport smoke smoke-fixture run-playground playground-proxy smoke-playground clean
+.PHONY: help prepare prepare-assets runtime-overlay run check test test-aggregate-guard test-tool-check test-native test-repository test-acceptance test-performance test-list test-transport smoke smoke-fixture run-playground playground-proxy smoke-playground clean
 
 help:
 	@printf '%s\n' \
 	  'make prepare   Prepare local website data' \
+	  'make runtime-overlay PROTOS_REVISION=<commit>  Development runtime with unreleased .protos files' \
 	  'make run       Run the Native website service on $(BASE_URL)' \
 	  'make check     Validate manifest, lock, prepared data and fixtures' \
 	  'make test      Functional, repository and transport groups (TEST_ARGS rejected)' \
@@ -60,6 +62,10 @@ prepare: prepare-assets
 prepare-assets:
 	bash scripts/prepare-assets.sh --ca-bundle "$(CA_BUNDLE)" --output "$(DATA_DIR)" \
 	  --listen-address "$(BIND_ADDR)" --listen-port "$(PORT)"
+
+# Development only: never an input of the images.
+runtime-overlay:
+	bash scripts/overlay-runtime.sh --revision "$(PROTOS_REVISION)"
 
 run:
 	PROTOS="$(PROTOS)" DATA_DIR="$(abspath $(DATA_DIR))" sh scripts/run-local.sh --log="$(LOG)"

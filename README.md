@@ -189,6 +189,28 @@ hosting and fixed assets, never on GitHub. Once ready, the service starts
 loading the catalog without waiting for a visitor. Static pages stay available when
 upstreams are unavailable; upstream-dependent pages answer 503.
 
+### Unreleased Protos changes
+
+To try and measure Protos changes before a release, prepare a development
+runtime from the locked release and one exact Protos commit:
+
+```sh
+make runtime-overlay PROTOS_REVISION=<full commit>
+make test PROTOS="$PWD/.prepared/runtime/bin/protos"
+make run PROTOS="$PWD/.prepared/runtime/bin/protos"
+```
+
+`scripts/overlay-runtime.sh` verifies the release archive against
+`protos-runtime.lock.json` (it uses `dist-input/protos-native.zip` when that is
+the locked archive, and downloads it otherwise) and replaces the bundled
+`.protos` files with those of the commit. It refuses a commit that changes the
+native executable: build that one in the Protos repository and pass its path in
+`PROTOS`. The release contains prepared code only for its own files, so changed
+files are compiled when loaded and startup can be slower than in a release.
+
+This runtime is for development only. Images always use the official release
+selected by the lock.
+
 ## Tests
 
 ### Runtime prerequisite
