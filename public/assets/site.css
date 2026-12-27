@@ -1110,6 +1110,60 @@ footer {
   font: inherit;
 }
 
+.playground-source {
+  display: block;
+  width: 100%;
+  min-height: 22rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font: 13px/1.6 'JetBrains Mono', ui-monospace, monospace;
+  white-space: pre;
+  resize: vertical;
+}
+
+.playground-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.8rem 0;
+}
+
+.playground-toolbar button {
+  cursor: pointer;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--teal-dark);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+}
+
+.playground-toolbar button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.playground-source:focus-visible,
+.playground-toolbar button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.playground-output {
+  min-height: 4rem;
+  max-height: 30rem;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font: 13px/1.6 'JetBrains Mono', ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+
 .doc-list {
   list-style: none;
   padding: 0;

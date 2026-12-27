@@ -65,6 +65,7 @@ mainElement: (...children) => { Html.element("main", %{ "id": "main" }, ...child
 navigation: [
     ["Learn", [
         ["Learn Protos", "/learn/"],
+        ["Playground", "/playground/"],
         ["Try Protos", "/learn/getting-started/"],
         ["Programming guide", "/learn/guide/"],
         ["Tutorials", "/learn/tutorials/"],

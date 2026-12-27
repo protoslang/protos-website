@@ -16,7 +16,7 @@ R: import("./RepositorySupport.protos")
 
 // Application and test SOURCE directories inspected by these contracts.
 sourceDirectories: Array(
-    "Main", "Handler", "Site",
+    "Main", "Handler", "Site", "playground",
     "tests/native", "tests/repository", "tests/performance",
     "tests/transport"
 )

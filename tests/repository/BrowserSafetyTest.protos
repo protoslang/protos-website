@@ -110,6 +110,19 @@ tests: [
         }
         Assertions.require(Text.contains(faq, "not legal advice"))
     }),
+    Test("playground contract", (environment) => {
+        fs: environment.filesystem
+        server: R.readText(fs, "playground/server.protos")
+        // Without this option a program receives every host capability.
+        Assertions.require(Text.contains(server, "Array(\"--restricted\", "))
+        script: R.readText(fs, "public/assets/site.js")
+        handler: R.readText(fs, "playground/handler.protos")
+        for(shared in Array("/api/playground/run", "text/x-protos", "X-Playground-Outcome")) {
+            // Page and server agree on <shared>.
+            Assertions.require(Text.contains(script, shared))
+            Assertions.require(Text.contains(handler, shared))
+        }
+    }),
     Test("canonical origin", (environment) => {
         config: R.readText(environment.filesystem, "Site/Config.protos")
         Assertions.require(Text.contains(config, "publicOrigin: \"https://www.protoslang.com\""))

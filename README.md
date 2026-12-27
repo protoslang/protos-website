@@ -475,7 +475,7 @@ deployment.
   keep non-ASCII text). Exact parity with the previous site's anchors for
   every Unicode and punctuation case has not been validated.
 - Fixed pages: `/`, `/learn/…`, `/reference/…`, `/design/`, `/community/`,
-  `/community/news/`, `/license/`, `/docs/live/` (server-rendered catalog with
+  `/community/news/`, `/license/`, `/playground/`, `/docs/live/` (server-rendered catalog with
   `family`/`filter`), four changelog pages under
   `/reference/language/changelog/`, `/reference/standard-library/api/` and
   `/reference/standard-library/source/`.
@@ -493,6 +493,55 @@ deployment.
   module pages, and 410 for the eight fixed-width integer source pages and the
   retired local news article. Legacy `/docs/live/?family=…&path=…` selections
   permanently redirect to canonical document URLs.
+
+## Playground
+
+`/playground/` (WEB023) lets visitors edit and run small programs. The website
+only serves the page. The browser posts the source to
+`POST /api/playground/run`, which the ingress sends to a separate container
+built from `playground/` (`Dockerfile` target `playground`, port 18081). When
+that container is down, the page says so and the rest of the website is
+unaffected.
+
+- `playground/handler.protos` admits the request: source as UTF-8, at most
+  16 KiB, `Content-Type: text/x-protos`.
+- `playground/server.protos` runs one program at a time (otherwise 503
+  `busy`), as `protos --restricted -Xmx64m -e <source>` in its own
+  process group, ended after 5 seconds or 32 KiB of output per stream.
+- The response body is stdout followed by stderr. `X-Playground-Outcome` is
+  `finished`, `failed`, `killed`, `time-limit`, `output-limit`, `busy`,
+  `unavailable` or `rejected`.
+
+`--restricted` is required: without any option, `protos` gives a local program
+the filesystem, network and process execution. It is not an operating-system
+sandbox, so production must also provide:
+
+- gVisor (`runtime: runsc`);
+- an internal network, shared only with the ingress, with no outbound access;
+- the options of the `playground` service in `compose.yaml`: read-only
+  filesystem, small `tmpfs` (mounted `exec`, because Protos loads its native
+  process library from `/tmp`), unprivileged user, no capabilities, and memory,
+  CPU and process limits, with automatic restart. The memory limit is 256 MB
+  in total: 64 MB of heap for the server and 64 MB for the program, plus their
+  runtimes;
+- no published port, secrets, volumes or container socket;
+- ingress routing of exactly `/api/playground/run` on the website's host, with
+  request timeouts, because the HTTP Host does not evict slow clients.
+
+Local use, in three terminals. The proxy stands in for the ingress:
+
+```sh
+make run
+make run-playground
+make playground-proxy     # http://127.0.0.1:18090/playground/
+make smoke-playground     # ordinary and abusive programs
+```
+
+The playground needs Protos 0.4.387 or later (`execution.startGroup`). The
+server runs one program at startup and exits with the error if it cannot.
+`make run-playground` has no container around it: run only your own programs.
+Before any deployment, run `make smoke-playground` against the container under
+gVisor. The image is not published by the workflow yet.
 
 ## Limits and coordination
 

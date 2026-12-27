@@ -35,7 +35,7 @@ TRANSPORT_TEST_ARGS ?=
 TEST_ARGS ?=
 LIST_GROUP ?= default
 
-.PHONY: help prepare prepare-assets run check test test-aggregate-guard test-tool-check test-native test-repository test-acceptance test-performance test-list test-transport smoke smoke-fixture clean
+.PHONY: help prepare prepare-assets run check test test-aggregate-guard test-tool-check test-native test-repository test-acceptance test-performance test-list test-transport smoke smoke-fixture run-playground playground-proxy smoke-playground clean
 
 help:
 	@printf '%s\n' \
@@ -50,6 +50,9 @@ help:
 	  'make test-list LIST_GROUP=default|repository|performance|transport  One group listing' \
 	  'make test-transport   Transport group; TRANSPORT_TEST_ARGS or TEST_ARGS' \
 	  'make smoke     HTTP acceptance against a running local service' \
+	  'make run-playground    Run the playground server, without a container' \
+	  'make playground-proxy  Website and playground on one local origin' \
+	  'make smoke-playground  Ordinary and abusive programs against the playground' \
 	  'make clean     Remove generated preparation outputs'
 
 prepare: prepare-assets
@@ -138,6 +141,20 @@ smoke:
 
 smoke-fixture:
 	$(PYTHON) scripts/smoke-production.py --base-url '$(BASE_URL)' --mode fixture
+
+# Playground (WEB023). No container surrounds this local server: run only your
+# own programs. The proxy joins website and playground, as the ingress does.
+PLAYGROUND_URL ?= http://127.0.0.1:18081
+
+run-playground:
+	$(PROTOS) -Xmx64m --allow-network --allow-timing --allow-execution --service=service \
+	  playground/server.protos "$$(command -v $(PROTOS))" 127.0.0.1
+
+playground-proxy:
+	$(PYTHON) scripts/playground-dev-proxy.py
+
+smoke-playground:
+	$(PYTHON) scripts/smoke-playground.py --base-url '$(PLAYGROUND_URL)'
 
 clean:
 	rm -rf .prepared

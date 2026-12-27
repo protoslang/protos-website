@@ -84,8 +84,14 @@ supported or fallback production path.
 - No write authority from the website to `protoslang/protos`; upstream
   reads are anonymous and public.
 - The runtime Filesystem grant is restricted to the prepared data directory.
-- There is no playground or code execution of displayed source; any future
-  code-executing playground is a separate security/deployment boundary.
+- The website process never executes displayed or submitted source.
+- The playground (WEB023) is a separate security/deployment boundary: its own
+  image (`playground/`, `Dockerfile` target `playground`) and container, with
+  no secrets and no outbound network. Each submitted program runs in a new
+  `protos --restricted` process with time and output limits. `--restricted` is
+  mandatory (without options, `protos` grants every host capability) but is
+  not a sandbox: the container, under gVisor in production, is the isolation.
+  The website must keep working when the playground is down.
 
 ## Branches and deployment
 

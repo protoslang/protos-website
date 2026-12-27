@@ -41,6 +41,7 @@ editorialRoutes: %{
     "/learn/guide/": "learn/guide"
     "/learn/tutorials/": "learn/tutorials"
     "/learn/examples/": "learn/examples"
+    "/playground/": "playground"
     "/reference/": "reference"
     "/reference/language/": "reference/language"
     "/reference/standard-library/": "reference/standard-library"
@@ -61,6 +62,7 @@ fixedPublicPaths: [
     "/learn/guide/",
     "/learn/tutorials/",
     "/learn/examples/",
+    "/playground/",
     "/reference/",
     "/reference/language/",
     "/reference/standard-library/",

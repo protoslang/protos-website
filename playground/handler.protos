@@ -1,0 +1,95 @@
+// Playground HTTP Worker: one endpoint, POST /api/playground/run.
+//
+// The request body is the program source as UTF-8; the response body is its
+// raw output. `X-Playground-Outcome` says how the run ended. The Worker holds
+// no capability; the RootActor runs the program.
+
+endpoint: "/api/playground/run"
+
+// Not a CORS-safelisted type, so other sites cannot post programs from a
+// visitor's browser without a preflight, which this server rejects.
+sourceType: "text/x-protos"
+
+latin1: (text) => { Encoding.Latin1.encode(text) }
+
+respond: (status, outcome, body, ...extra) => {
+    {
+        status: status
+        headers: Array(
+            Array("Content-Type", latin1("text/plain; charset=utf-8")),
+            Array("X-Content-Type-Options", latin1("nosniff")),
+            Array("Cache-Control", latin1("no-store")),
+            Array("X-Playground-Outcome", latin1(outcome)),
+            ...extra
+        )
+        body: body
+    }
+}
+
+reject: (status, message, ...extra) => {
+    respond(status, "rejected", Encoding.UTF8.encode(message + "\n"), ...extra)
+}
+
+contentType: (request) => {
+    found: null
+    request.headers.each((pair) => {
+        if(pair[0] == "Content-Type" || pair[0] == "content-type") {
+            found = Encoding.Latin1.decode(pair[1])
+        }
+    })
+    found
+}
+
+// Null when the body is not UTF-8 or contains NUL, which no program argument
+// can carry. The HTTP server enforces the size limit (413).
+readSource: (body) => {
+    bytes: latin1("")
+    valid: true
+    chunk: body.read(4096).value()
+    while(chunk != null) {
+        chunk.each((octet) => {
+            if(octet == 0) { valid = false }
+            bytes.add(octet)
+        })
+        chunk = body.read(4096).value()
+    }
+    if(!valid) { ^null }
+    EncodingError.handle(() => { Encoding.UTF8.decode(bytes) }, (error) => { null })
+}
+
+makeHandler: (initialization) => {
+    data: initialization.data
+
+    (request) => {
+        handle(data, request)
+    }
+}
+
+handle: (data, request) => {
+    if(Encoding.Latin1.decode(request.target) != endpoint) {
+        ^reject(404, "Not found")
+    }
+    if(request.method != "POST") {
+        ^reject(405, "Method not allowed", Array("Allow", latin1("POST")))
+    }
+    if(contentType(request) != sourceType) {
+        ^reject(415, "Expected Content-Type: " + sourceType)
+    }
+
+    source: readSource(request.body)
+    if(source == null) { ^reject(400, "The program must be UTF-8 text without NUL") }
+    if(source.size() == 0) { ^reject(400, "The program is empty") }
+
+    // The Native runtime reads any argument that starts with "-X" or "-D" as
+    // its own option; no program needs a leading "-".
+    if(source[0] == "-") { source = " " + source }
+
+    reply: data.request("run", source).value()
+    if(reply.status == "busy") {
+        ^respond(503, "busy", Encoding.UTF8.encode("Busy\n"), Array("Retry-After", latin1("5")))
+    }
+    if(reply.status != "ok") {
+        ^respond(503, "unavailable", Encoding.UTF8.encode("Unavailable\n"))
+    }
+    respond(200, reply.outcome, reply.output)
+}

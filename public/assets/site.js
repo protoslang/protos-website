@@ -134,8 +134,85 @@
     });
   }
 
+  // Playground: turns the page's program into an editor. The program runs in
+  // a separate service; its output is untrusted and shown only as text.
+  var OUTCOMES = {
+    'finished': 'Finished.',
+    'failed': 'The program ended with an error.',
+    'killed': 'The program was stopped because it used too many resources.',
+    'time-limit': 'Stopped: the program ran for more than 5 seconds.',
+    'output-limit': 'Stopped: the program wrote too much output.',
+    'busy': 'The playground is busy. Try again in a few seconds.'
+  };
+
+  function wirePlayground(doc) {
+    if (location.pathname !== '/playground/' || !window.fetch) return;
+    var sample = doc.querySelector('.markdown pre');
+    if (!sample) return;
+
+    var editor = doc.createElement('textarea');
+    editor.className = 'playground-source';
+    editor.value = sample.textContent;
+    editor.spellcheck = false;
+    editor.setAttribute('autocapitalize', 'off');
+    editor.setAttribute('aria-label', 'Protos program');
+
+    var toolbar = doc.createElement('div');
+    toolbar.className = 'playground-toolbar';
+    var button = doc.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Run';
+    var status = doc.createElement('span');
+    status.setAttribute('role', 'status');
+    toolbar.appendChild(button);
+    toolbar.appendChild(status);
+
+    var output = doc.createElement('pre');
+    output.className = 'playground-output';
+    output.tabIndex = 0;
+    output.setAttribute('aria-label', 'Program output');
+
+    sample.parentNode.insertBefore(toolbar, sample.nextSibling);
+    sample.parentNode.insertBefore(output, toolbar.nextSibling);
+    sample.parentNode.replaceChild(editor, sample);
+
+    button.addEventListener('click', function () {
+      if (!editor.value.trim()) {
+        status.textContent = 'Write a program first.';
+        return;
+      }
+      button.disabled = true;
+      output.textContent = '';
+      status.textContent = 'Running…';
+      var controller = window.AbortController ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+      fetch('/api/playground/run', {
+        method: 'POST', cache: 'no-store', credentials: 'omit',
+        headers: { 'Content-Type': 'text/x-protos' }, body: editor.value,
+        signal: controller ? controller.signal : undefined
+      }).then(function (response) {
+        var message = OUTCOMES[response.headers.get('X-Playground-Outcome')];
+        if (response.status === 413) message = 'The program is too long.';
+        if (!message) throw new Error('unavailable');
+        if (!response.ok) return { message: message, text: '' };
+        return response.text().then(function (text) {
+          return { message: message, text: text };
+        });
+      }).then(function (result) {
+        status.textContent = result.message;
+        output.textContent = result.text;
+      }).catch(function () {
+        status.textContent = 'The playground is not available right now.';
+      }).then(function () {
+        if (timer) clearTimeout(timer);
+        button.disabled = false;
+      });
+    });
+  }
+
   function start() {
     var doc = document;
+    wirePlayground(doc);
     wireMenu(doc);
     wireTheme(doc);
     wireCopy(doc);

@@ -2623,6 +2623,11 @@ tests: [
     Test("route registry", () => {
         // Changelog routes.
         Assertions.require(Arrays.contains(Routes.fixedPublicPaths, "/reference/language/changelog/protos-spec-changelog-01300-01399/"))
+        // Playground page is routed and crawlable; running programs is not
+        // an operation of this service.
+        Assertions.require(Routes.editorialRoutes["/playground/"] == "playground")
+        Assertions.require(Arrays.contains(Routes.fixedPublicPaths, "/playground/"))
+        Assertions.require(!Arrays.contains(Routes.apiPaths, "/api/playground/run"))
         // API excluded from sitemap.
         Assertions.require(!Arrays.contains(Routes.fixedPublicPaths, "/api/live/release"))
         // Eight public APIs.

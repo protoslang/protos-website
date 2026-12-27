@@ -7,7 +7,7 @@ services:
     build:
       context: .
       target: production
-      args:
+      args: &native
         BASE_IMAGE: ${BASE_IMAGE:?set BASE_IMAGE to a digest-pinned glibc image}
         UNPACK_IMAGE: ${UNPACK_IMAGE:?set UNPACK_IMAGE to a digest-pinned image}
         NATIVE_DIST_SHA256: ${NATIVE_DIST_SHA256:?set the verified Native distribution SHA-256}
@@ -22,3 +22,30 @@ services:
       - ALL
     ports:
       - "127.0.0.1:18080:8080"
+
+  # Same limits as production, except that this local network has outbound
+  # access so that the loopback port can be published. Production joins only
+  # an internal network and runs under gVisor (README.md, Playground).
+  playground:
+    build:
+      context: .
+      target: playground
+      args: *native
+    platform: linux/amd64
+    runtime: ${PLAYGROUND_RUNTIME:-runc}
+    read_only: true
+    # `exec`: Protos loads its native process library from a file in /tmp.
+    tmpfs:
+      - /tmp:size=16m,mode=1777,exec,nosuid,nodev
+    user: "10002:10002"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 2
+    pids_limit: 256
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18081:18081"

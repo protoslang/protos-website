@@ -1,0 +1,193 @@
+// Playground server (WEB023): runs one submitted program per request in a new
+// `protos` process and answers its output.
+//
+//   protos --allow-network --allow-timing --allow-execution \
+//       --service=service playground/server.protos <protos> <address>
+//
+// <protos> is the absolute path of the executable that runs the submitted
+// programs; <address> is "127.0.0.1" or "0.0.0.0".
+//
+// Programs start with `--restricted`: without any option, `protos` grants a
+// local program the filesystem, network and process execution. `--restricted`
+// is not an operating-system sandbox; the container provides the isolation.
+
+Host: import("std:http/host").Host
+IpAddresses: import("std:network/ip_addresses")
+
+handlerRef: import.resolve("./handler.protos")
+
+port: 18081
+maxRunning: 1
+timeLimitNanoseconds: 5000000000
+maxOutputBytes: 32768
+heapLimit: "-Xmx64m"
+
+appendBytes: (target, bytes, count) => {
+    index: 0
+    while(index < count) {
+        target.add(bytes[index])
+        index = index + 1
+    }
+    null
+}
+
+// Collects one output stream up to the limit. A program that exceeds it is
+// ended at once, which also closes its other stream.
+capture: (child, endpoint) => {
+    output: {
+        bytes: Encoding.Latin1.encode("")
+        exceeded: false
+    }
+    task: (() => {
+        Error.handle(() => {
+            chunk: endpoint.read(4096).value()
+            while(chunk != null) {
+                room: maxOutputBytes - output.bytes.size()
+                if(chunk.size() > room) {
+                    appendBytes(output.bytes, chunk, room)
+                    output.exceeded = true
+                    child.endGroup().value()
+                    chunk = null
+                } else {
+                    appendBytes(output.bytes, chunk, chunk.size())
+                    chunk = endpoint.read(4096).value()
+                }
+            }
+        }, (error) => { null })
+        null
+    }).future()
+    {
+        output: output
+        task: task
+    }
+}
+
+outcomeOf: (timedOut, exceeded, status) => {
+    if(exceeded) { ^"output-limit" }
+    if(timedOut) { ^"time-limit" }
+    if(status == null || !status.exited()) { ^"killed" }
+    if(status.exitCode() == 0) { "finished" } else { "failed" }
+}
+
+// Answers { status: "ok", outcome, output }: stdout followed by stderr.
+execute: (timing, execution, executable, source) => {
+    deadline: timing.monotonicNanoseconds() + timeLimitNanoseconds
+    child: execution.startGroup(
+        executable,
+        Array("--restricted", heapLimit, "-e", source),
+        %{ "PATH": "/usr/bin:/bin" },
+        null
+    ).value()
+
+    result: null
+    (() => {
+        child.stdin().close().value()
+        standard: capture(child, child.stdout())
+        errors: capture(child, child.stderr())
+        finished: (() => {
+            standard.task.value()
+            errors.task.value()
+            Error.handle(() => { child.wait().value() }, (error) => { null })
+        }).future()
+
+        timedOut: DeadlineExceeded.handle(() => {
+            timing.observeUntil(finished, deadline).value()
+            false
+        }, (error) => { true })
+
+        // Ending the group closes both streams, so `finished` completes.
+        child.endGroup().value()
+        exitStatus: finished.value()
+        ending: outcomeOf(timedOut, standard.output.exceeded || errors.output.exceeded, exitStatus)
+
+        bytes: standard.output.bytes
+        appendBytes(bytes, errors.output.bytes, errors.output.bytes.size())
+        // Expressions in an object literal see its earlier slots first, so
+        // these values are computed under other names.
+        result = {
+            status: "ok"
+            outcome: ending
+            output: bytes
+        }
+    }).ensure(() => {
+        // A Process may hold 16 children, and an ended child keeps its place
+        // until its streams are closed too.
+        (() => { child.endGroup().value() }).ensure(() => {
+            child.stdout().close().value()
+            child.stderr().close().value()
+        })
+    })
+    result
+}
+
+this.service: () => {
+    arguments: process.args()
+    if(arguments.size() != 2) {
+        Error { message: "expected <protos executable> <listen address>" }.signal()
+    }
+
+    behavior: {
+        network: network
+        timing: timing
+        execution: execution
+        executable: arguments[0]
+        address: arguments[1]
+        host: null
+        running: 0
+
+        // A startup failure ends the process with its Error on stderr; the
+        // container restarts it. Running one program first makes a runtime
+        // that cannot launch programs fail here, not on every request.
+        start: () => {
+            probe: execute(this.timing, this.execution, this.executable, "1")
+            if(probe.outcome != "finished") {
+                Error { message: "the startup program did not finish: " + probe.outcome }.signal()
+            }
+            listener: this.network.listenTcp(
+                ipVersion: 4,
+                address: IpAddresses.parse(this.address),
+                port: port
+            ).value()
+            this.host = Host.owningWithFactory(
+                listener,
+                handlerRef,
+                "makeHandler",
+                { data: Actor.current() },
+                workers: 1,
+                maxConnections: 16,
+                limits: {
+                    maxHeaderBytes: 16384
+                    maxRequestBodyBytes: 16384
+                }
+            )
+            this.host.ready().value()
+            null
+        }
+
+        // Admission has no suspension between the check and the increment.
+        run: (source) => {
+            if(this.running >= maxRunning) {
+                ^{
+                    status: "busy"
+                }
+            }
+            this.running = this.running + 1
+            result: null
+            (() => {
+                result = Error.handle(() => {
+                    execute(this.timing, this.execution, this.executable, source)
+                }, (error) => {
+                    {
+                        status: "unavailable"
+                    }
+                })
+            }).ensure(() => {
+                this.running = this.running - 1
+            })
+            result
+        }
+    }
+
+    Actor.current().send("start")
+    behavior
+}

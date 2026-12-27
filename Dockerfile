@@ -76,6 +76,26 @@ RUN echo "${NATIVE_DIST_SHA256}  /tmp/protos-native.zip" | sha256sum -c - \
     && chmod 0755 "$bundle/bin/protos" "$bundle/libexec/protos-native" \
     && mv "$bundle" /opt/protos/runtime
 
+# Playground (WEB023): runs untrusted programs, so it is a separate image and
+# container with no website content. README.md lists the required run options.
+FROM --platform=linux/amd64 ${BASE_IMAGE} AS playground
+ARG NATIVE_DIST_SHA256
+ARG NATIVE_DIST_VERSION
+ARG NATIVE_DIST_SOURCE_REVISION
+COPY --from=unpack /opt/protos /opt/protos
+ENV PATH="/opt/protos/runtime/bin:${PATH}"
+RUN useradd --system --uid 10002 --home-dir /nonexistent --shell /usr/sbin/nologin protos-playground
+WORKDIR /app
+COPY --chown=root:root playground ./
+RUN chmod -R a-w /app
+LABEL org.opencontainers.image.title="Protos Playground" \
+      io.protoslang.native.source-revision="${NATIVE_DIST_SOURCE_REVISION}" \
+      io.protoslang.native.version="${NATIVE_DIST_VERSION}" \
+      io.protoslang.native.sha256="${NATIVE_DIST_SHA256}"
+USER 10002:10002
+EXPOSE 18081
+CMD ["protos", "-Xmx64m", "--allow-network", "--allow-timing", "--allow-execution", "--service=service", "server.protos", "/opt/protos/runtime/bin/protos", "0.0.0.0"]
+
 FROM --platform=linux/amd64 ${BASE_IMAGE} AS production
 ARG NATIVE_DIST_SHA256
 ARG NATIVE_DIST_VERSION
