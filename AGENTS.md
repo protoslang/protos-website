@@ -76,8 +76,8 @@ supported or fallback production path.
   manifest digest.
 - Registry publication uses only the repository-scoped ephemeral
   `GITHUB_TOKEN` with `packages: write`; no personal access token is stored.
-- The published container package must be anonymously readable before the
-  publication workflow is considered successful.
+- Each published container package must be anonymously readable before its
+  publication job is considered successful.
 - The public repository owns only portable build/serving/delivery behavior;
   routing, TLS, network names, host paths, credentials, and production
   orchestration remain private deployment concerns.
@@ -109,8 +109,11 @@ Approved delivery contract:
   `protos-runtime.lock.json` selects its version, source revision and Native
   archive SHA-256. A runtime update requires a published Protos release.
 - The `publish-image` workflow is authorized to download that exact release
-  archive anonymously, verify it against the lock, construct the website image
-  and publish it to GHCR automatically after pushes. It does not build Protos.
+  archive anonymously, verify it against the lock, construct the website and
+  playground images and publish them to GHCR automatically after pushes, as the
+  separate packages `ghcr.io/protoslang/protos-website` and
+  `ghcr.io/protoslang/protos-website-playground`, each with its own digest. It
+  does not build Protos. A playground failure must not block the website image.
 - Automatic registry publication is not authorization for deployment. The
   immutable manifest digest is the only deployment authority; production
   operations (including mafalda) remain manual and separately authorized.

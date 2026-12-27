@@ -541,7 +541,8 @@ The playground needs Protos 0.4.387 or later (`execution.startGroup`). The
 server runs one program at startup and exits with the error if it cannot.
 `make run-playground` has no container around it: run only your own programs.
 Before any deployment, run `make smoke-playground` against the container under
-gVisor. The image is not published by the workflow yet.
+gVisor. The workflow publishes the image as
+`ghcr.io/protoslang/protos-website-playground` (see [Production](#production)).
 
 ## Limits and coordination
 
@@ -580,7 +581,8 @@ the `SOURCE.txt`/`RUNTIME.txt` metadata, and labels the image with
 ### Image publication (automatic)
 
 `.github/workflows/publish-image.yml` runs on every push to `main` and on
-manual dispatch (no inputs):
+manual dispatch (no inputs), with one independent job for the website image and
+one for the playground image:
 
 1. Validates `protos-runtime.lock.json` (exact fields, schema 3, repository,
    canonical release version, 40-hex revision, linux/amd64, archive SHA-256,
@@ -589,14 +591,18 @@ manual dispatch (no inputs):
    GitHub Releases.
 3. Verifies the archive against the locked SHA-256, and its metadata against
    the locked version, revision and release tag.
-4. Prepares website data, builds and pushes the image with a
+4. Prepares website data (website only), builds and pushes the image with a
    `sha-<commit>` discovery tag (no `latest`), pulls the manifest digest
    anonymously and verifies platform and Native provenance labels.
 
-The step summary records the website commit, Protos revision and version,
+Each job's step summary records the website commit, Protos revision and version,
 archive SHA-256 and the immutable reference
-`ghcr.io/protoslang/protos-website@sha256:...`. That digest, never a
+`ghcr.io/protoslang/protos-website@sha256:...` or
+`ghcr.io/protoslang/protos-website-playground@sha256:...`. That digest, never a
 mutable tag, identifies the deployable image. The workflow does not deploy.
+
+A new GHCR package may start private. Its first job then fails the anonymous
+read: make the package public in its settings and rerun the failed job.
 
 Updating the runtime means editing `runtimeVersion`, `sourceRevision` and
 `archiveSha256` in the lock with the values published in the release notes.

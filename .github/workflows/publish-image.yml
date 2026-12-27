@@ -1,11 +1,12 @@
-name: Publish production image
+name: Publish production images
 
 # Automated website image distribution (WEB016-E, WEB021). Every push to the
 # `main` branch (or a manual dispatch) downloads the official Protos Native
 # release archive selected by protos-runtime.lock.json, verifies it, builds
-# the website image and publishes it to GHCR. The immutable manifest digest is
-# the only deployable identity. This workflow never deploys or cuts over the
-# website; production operations remain manual and separately authorized.
+# the website and playground (WEB023) images and publishes each to its own GHCR
+# package. The immutable manifest digest is the only deployable identity. This
+# workflow never deploys or cuts over anything; production operations remain
+# manual and separately authorized.
 on:
   push:
     branches:
@@ -20,13 +21,24 @@ concurrency:
   group: publish-production-image-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  IMAGE_NAME: ghcr.io/${{ github.repository }}
-
 jobs:
   publish:
+    name: publish (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      # A playground failure must not prevent the website publication.
+      fail-fast: false
+      matrix:
+        include:
+          - target: production
+            package-suffix: ""
+            title: Protos Website
+          - target: playground
+            package-suffix: -playground
+            title: Protos Playground
+    env:
+      IMAGE_NAME: ghcr.io/${{ github.repository }}${{ matrix.package-suffix }}
 
     steps:
       - name: Checkout website repository
@@ -133,6 +145,7 @@ jobs:
           require "$runtime_txt" "target_arch=x86_64" RUNTIME.txt
 
       - name: Prepare website data
+        if: matrix.target == 'production'
         shell: bash
         run: |
           set -euo pipefail
@@ -154,14 +167,14 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.title=Protos Website
+            org.opencontainers.image.title=${{ matrix.title }}
 
-      - name: Build and publish production image
+      - name: Build and publish image
         id: publish
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: .
-          target: production
+          target: ${{ matrix.target }}
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -173,7 +186,7 @@ jobs:
             NATIVE_DIST_SHA256=${{ steps.lock.outputs.archive_sha256 }}
             NATIVE_DIST_SOURCE_REVISION=${{ steps.lock.outputs.revision }}
 
-      - name: Record immutable production reference
+      - name: Record immutable image reference
         env:
           DIGEST: ${{ steps.publish.outputs.digest }}
         shell: bash
@@ -187,6 +200,7 @@ jobs:
 
       - name: Verify anonymous readability, platform and Native provenance
         env:
+          TITLE: ${{ matrix.title }}
           VERSION: ${{ steps.lock.outputs.version }}
           REVISION: ${{ steps.lock.outputs.revision }}
           NATIVE_SHA256: ${{ steps.lock.outputs.archive_sha256 }}
@@ -230,7 +244,7 @@ jobs:
           echo "NATIVE_PROVENANCE_LABELS: PASS"
 
           {
-            echo "### Production image (not deployed)"
+            echo "### ${TITLE} image (not deployed)"
             echo
             echo '```text'
             echo "$IMMUTABLE_IMAGE_REF"

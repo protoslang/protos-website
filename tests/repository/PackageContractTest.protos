@@ -197,6 +197,17 @@ tests: [
         Assertions.require(Text.contains(workflow, "label io.protoslang.native.version"))
         Assertions.require(Text.contains(workflow, "label io.protoslang.native.sha256"))
     }),
+    Test("workflow publishes the website and playground images separately", (environment) => {
+        workflow: R.readText(environment.filesystem, ".github/workflows/publish-image.yml")
+        Assertions.require(Text.contains(workflow, "- target: production"))
+        Assertions.require(Text.contains(workflow, "- target: playground"))
+        Assertions.require(Text.contains(workflow, "package-suffix: -playground"))
+        Assertions.require(Text.contains(workflow, "target: ${{ matrix.target }}"))
+        Assertions.require(Text.contains(workflow,
+            "IMAGE_NAME: ghcr.io/${{ github.repository }}${{ matrix.package-suffix }}"))
+        // A playground failure does not prevent the website publication.
+        Assertions.require(Text.contains(workflow, "fail-fast: false"))
+    }),
     Test("workflow performs no deployment", (environment) => {
         workflow: R.readText(environment.filesystem, ".github/workflows/publish-image.yml")
         for(forbidden in Array("mafalda", "ssh ", "scp ", "rsync", "kubectl", "docker compose", "docker-compose", "DEPLOY_")) {
