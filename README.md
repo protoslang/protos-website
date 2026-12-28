@@ -528,7 +528,8 @@ deployment.
   308 to verified canonical documents, real family/tutorial indexes, D064
   module pages, and 410 for the eight fixed-width integer source pages and the
   retired local news article. Legacy `/docs/live/?family=…&path=…` selections
-  permanently redirect to canonical document URLs.
+  permanently redirect to canonical document URLs. Query values may encode
+  slashes and dots (`%2F`, `%2E`); paths may not.
 
 ## Playground
 

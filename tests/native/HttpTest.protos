@@ -43,6 +43,13 @@ tests: [
         Assertions.require(!admit("/docs/../etc/passwd").ok)
         // Encoded dot-dot.
         Assertions.require(!admit("/docs/%2e%2e/x").ok)
+        // Encoded dot, encoded percent and double encoding.
+        Assertions.require(!admit("/docs/x%2Emd").ok)
+        Assertions.require(!admit("/docs/x%25").ok)
+        Assertions.require(!admit("/docs/%252e%252e/x").ok)
+        Assertions.require(!admit("/docs/a%252Fb").ok)
+        // A query does not relax the path.
+        Assertions.require(!admit("/docs/a%2Fb?path=a%2Fb").ok)
         // Dot segment.
         Assertions.require(!admit("/docs/./x").ok)
         // Encoded NUL.
@@ -66,8 +73,43 @@ tests: [
         Assertions.require(!admit("/docs/live/?family").ok)
         // Empty parameter.
         Assertions.require(!admit("/docs/live/?&family=spec").ok)
-        // Encoded separator in query.
-        Assertions.require(!admit("/docs/live/?path=a%2Fb").ok)
+        null
+    }),
+    Test("percent-encoded query values", () => {
+        valueOf: (query) => {
+            admitted: admit("/docs/live/?" + query)
+            Assertions.require(admitted.ok)
+            Assertions.require(admitted.path == "/docs/live/")
+            Assertions.require(admitted.query.size() == 1)
+            Http.queryValue(admitted, "path")
+        }
+        // Slash and dot, in both hexadecimal cases, equal their literal form.
+        for(query in Array("path=a/b.md", "path=a%2Fb.md", "path=a%2fb%2Emd", "path=%61/b%2emd")) {
+            Assertions.require(valueOf(query) == "a/b.md")
+        }
+        Assertions.require(valueOf("path=a+b%20c") == "a b c")
+        // Encoded delimiters stay data: no extra parameter, query or segment.
+        Assertions.require(valueOf("path=a%26x%3D1%3Fb%23c%2B") == "a&x=1?b#c+")
+        // Malformed, truncated and never decoded twice.
+        for(value in Array("%", "%2", "a%2", "%zz", "%2G", "%252F", "%25", "%5C", "%5c", "%00", "%0D%0A", "%1F", "%7F", "%C3%A9")) {
+            Assertions.require(!admit("/docs/live/?path=" + value).ok)
+        }
+        // A truncated escape does not reach into the next parameter.
+        Assertions.require(!admit("/docs/live/?path=a%2&x=1").ok)
+        // Names: decoded duplicates and encoded separators are refused.
+        Assertions.require(!admit("/docs/live/?path=a&p%61th=b").ok)
+        Assertions.require(!admit("/docs/live/?a%2Fb=c").ok)
+        Assertions.require(!admit("/docs/live/?a%2Eb=c").ok)
+        // The value limit counts decoded characters.
+        limit: Config.http.maxQueryValueBytes
+        Assertions.require(admit("/?a=" + Support.repeat("x", limit - 1) + "%2F").ok)
+        Assertions.require(!admit("/?a=" + Support.repeat("x", limit) + "%2F").ok)
+        // The target limit counts encoded bytes.
+        Assertions.require(!admit("/?a=" + Support.repeat("%2F", 700)).ok)
+        // Parameter count.
+        Assertions.require(admit("/?a=%2F&b=1&c=1&d=1&e=1&f=1&g=1&h=1").ok)
+        Assertions.require(!admit("/?a=%2F&b=1&c=1&d=1&e=1&f=1&g=1&h=1&i=1").ok)
+        null
     }),
     Test("identities and segments", () => {
         // 40 hex.

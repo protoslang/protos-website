@@ -224,6 +224,13 @@ tests: [
             Assertions.require(Http.headerValue(tagged.headers, "ETag") == originalTag)
         }
 
+        // Encoded slash and dot in a campaign value.
+        for(value in Array("%2f", "%2F", "chatgpt%2Ecom%2Fx")) {
+            tagged: dispatch(requestFor("/?utm_source=" + value))
+            Assertions.require(tagged.status == 200)
+            Assertions.require(Http.headerValue(tagged.headers, "ETag") == originalTag)
+        }
+
         combined: "/?utm_source=reddit&utm_medium=social&utm_campaign=release"
         // Combined campaign.
         Assertions.require(dispatch(requestFor(combined)).status == 200)
@@ -257,7 +264,8 @@ tests: [
             "/?utm_unknown=x",
             "/?utm_source=x&utm_source=y",
             "/?utm_source=%00",
-            "/?utm_source=%2f",
+            "/?utm_source=%252f",
+            "/?utm_source=%5c",
             "/?utm_source=%zz",
             "/docs/%2e%2e/?utm_source=x",
             "/robots.txt?utm_source=x",
@@ -284,6 +292,77 @@ tests: [
         Assertions.require(Arrays.contains(names, "filter"))
         // Campaign excluded.
         Assertions.require(!Arrays.contains(names, "utm_source"))
+    }),
+    Test("legacy document selections with percent-encoded paths", () => {
+        snapshot: Catalog.normalizeCommit(Json.parseBytes(F.commit, 1048576))
+        catalog: Catalog.admitTree(snapshot, F.tree).catalog
+        site: fixtureService().site()
+        worker: Routes.makeWorker(null)
+        worker.site = site
+        worker.call = (operation, ...arguments) => {
+            if(operation == "asset") { ^null }
+            if(operation == "site") { ^site }
+            if(operation == "catalog") {
+                ^{
+                    status: "ok"
+                    unchanged: false
+                    state: "fresh"
+                    snapshot: snapshot
+                    catalog: catalog
+                }
+            }
+            Error { message: "Unexpected operation" }.signal()
+        }
+        dispatch: Routes.makeDispatcher(worker)
+        statusOf: (query) => { dispatch(requestFor("/docs/live/?" + query)).status }
+
+        for(path in Array(
+            "protos/examples/hello-world.protos",
+            "protos%2Fexamples%2Fhello-world.protos",
+            "protos%2fexamples/hello-world.protos",
+            "protos/examples/hello%2Dworld%2Eprotos"
+        )) {
+            for(query in Array(
+                "family=examples&path=" + path,
+                "path=" + path + "&family=%65xamples",
+                "family=examples&path=" + path + "&utm_source=a%2Fb"
+            )) {
+                for(method in Array("GET", "HEAD")) {
+                    request: requestFor("/docs/live/?" + query)
+                    request.method = method
+                    response: dispatch(request)
+                    Assertions.require(response.status == 308)
+                    Assertions.require(
+                        Http.headerValue(response.headers, "Location") ==
+                            "https://www.protoslang.com/docs/document/protos/examples/hello-world.protos"
+                    )
+                }
+            }
+        }
+
+        // Decoded values cannot leave the family or its path grammar.
+        for(path in Array(
+            "protos%2Fexamples%2F%2E%2E%2Flib%2Fx.protos",
+            "protos/examples/../examples/hello-world.protos",
+            "protos%2Fexamples%2F%2Fhello-world.protos",
+            "%2Fprotos%2Fexamples%2Fhello-world.protos",
+            "https%3A%2F%2Fevil.example%2Fx.protos",
+            "%2F%2Fevil.example%2Fx.protos",
+            "protos%2Fexamples%2Fhello-world.protos%3Fref%3Ddev",
+            "spec%2FPROTOS_LANGUAGE_SPEC.md",
+            "package.toml"
+        )) {
+            Assertions.require(statusOf("family=examples&path=" + path) == 400)
+        }
+        // Valid grammar, but absent from the admitted catalog.
+        Assertions.require(statusOf("family=examples&path=protos%2Fexamples%2Fabsent.protos") == 404)
+        // Unknown and duplicate parameters stay refused.
+        valid: "family=examples&path=protos%2Fexamples%2Fhello-world.protos"
+        Assertions.require(statusOf(valid + "&branch=dev") == 400)
+        Assertions.require(statusOf(valid + "&p%61th=x") == 400)
+        // An encoded path separator is still not a path.
+        Assertions.require(dispatch(requestFor("/docs/document/protos%2Fexamples%2Fhello-world.protos")).status == 400)
+        null
     }),
     Test("complete structured social metadata", () => {
         shell: {

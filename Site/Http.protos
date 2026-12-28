@@ -197,8 +197,10 @@ isRead: (request) => { request.method == "GET" || request.method == "HEAD" }
 //
 // Answers { ok: true, path, segments, trailingSlash, query, hasQuery } or
 // { ok: false, status: 400 }. Rejected: non-origin-form targets, controls,
-// non-ASCII, backslashes, fragments, encoded separators/dots/percent/NUL,
-// traversal, empty interior segments, oversized or duplicate parameters.
+// non-ASCII, backslashes, fragments, encoded controls/backslashes/percent,
+// encoded slashes/dots outside query values, traversal, empty interior
+// segments, oversized or duplicate parameters. Query values are data: each
+// route validates its own.
 
 malformed: () => {
     {
@@ -214,8 +216,9 @@ hexValue: (b) => {
     0 - 1
 }
 
-// Strict percent-decoding of bytes[start, end) into a Latin-1 String.
-percentDecode: (bytes, start, end, plusAsSpace) => {
+// Strict percent-decoding, once, of bytes[start, end) into a Latin-1 String.
+// Only a query value admits an encoded slash or dot, and `+` as a space.
+percentDecode: (bytes, start, end, queryValue) => {
     out: Encoding.Latin1.encode("")
     index: start
     while(index < end) {
@@ -227,11 +230,12 @@ percentDecode: (bytes, start, end, plusAsSpace) => {
             if(high < 0 || low < 0) { ^null }
             decoded: high * 16 + low
             if(decoded < 32 || decoded > 126) { ^null }
-            if(decoded == 47 || decoded == 92 || decoded == 37 || decoded == 46) { ^null }
+            if(decoded == 92 || decoded == 37) { ^null }
+            if(!queryValue && (decoded == 47 || decoded == 46)) { ^null }
             out.add(decoded)
             index = index + 3
         } else {
-            if(plusAsSpace && b == 43) { out.add(32) } else { out.add(b) }
+            if(queryValue && b == 43) { out.add(32) } else { out.add(b) }
             index = index + 1
         }
     }

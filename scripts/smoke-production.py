@@ -273,6 +273,23 @@ class Harness:
         relative = markdown["path"][len("spec/"):] if markdown else "PROTOS_LANGUAGE_SPEC.md"
         status, headers, _ = self.request("GET", "/docs/live/?family=%s&path=%s" % (family, markdown["path"] if markdown else ""))
         self.check(status == 308 and headers.get("location", "").startswith(ORIGIN + "/docs/document/"), "legacy live selection redirect")
+        # Encoded and literal legacy selections name the same document (WEB027).
+        document = "protos/tutorials/03-closures/03-return-home.protos"
+        location = ORIGIN + "/docs/document/" + document
+        for path in (document, document.replace("/", "%2F"), document.replace("/", "%2f", 1),
+                     document.replace("03-closures", "03%2Dclosures"), document.replace(".", "%2E")):
+            for method in ("GET", "HEAD"):
+                status, headers, _ = self.request(method, "/docs/live/?family=tutorials&path=" + path)
+                self.check(status == 308 and headers.get("location") == location,
+                           "%s legacy selection %s" % (method, path))
+        status, _, _ = self.request("GET", "/docs/document/" + document)
+        self.check(status == 200, "legacy selection target")
+        for path, expected in (("protos%2Ftutorials%2F%2E%2E%2Flib%2Fx.protos", 400),
+                               ("https%3A%2F%2Fexample.com%2Fx.protos", 400),
+                               (document.replace("/", "%252F"), 400),
+                               ("protos%2Ftutorials%2Fabsent.protos", 404)):
+            status, headers, _ = self.request("GET", "/docs/live/?family=tutorials&path=" + path)
+            self.check(status == expected and "location" not in headers, "legacy selection refused " + path)
         status, _, body = self.request("GET", "/api/live/docs/document?family=%s&path=%s" % (family, relative))
         self.check(status == 200 and json.loads(body).get("document", {}).get("revision") == revision, "document API revision coherence")
         status, _, _ = self.request("GET", "/api/live/docs/document?family=guide&path=%s" % relative)
@@ -487,6 +504,9 @@ class Harness:
                 status == 200 and tagged == 200 and original == body,
                 "campaign preserves catalog filter"
             )
+
+        status, _, _ = self.request("GET", "/?utm_source=a%2Fb%2Ecom")
+        self.check(status == 200, "campaign with encoded slash and dot")
 
         for path in [
             "/?branch=dev",
