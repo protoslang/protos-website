@@ -15,8 +15,10 @@ semantics or maintained canonical language documentation.
   authority.
 - Canonical durable, non-normative Protos project records live in
   `protoslang/protos-project-docs:docs/project/**`.
-- Website-local implementation, content presentation, deployment behavior, and
-  website-local Issues remain owned by this repository.
+- Website-local implementation, content presentation and deployment behavior
+  remain owned by this repository.
+- All Issues, including website-only work (WEBxxx), are managed in
+  `protoslang/protos`. Do not open or track Issues in this repository.
 - This repository may curate, render, index, style, navigate, and serve those
   sources. Canonical documentation is read at runtime, anonymously and
   read-only, from exact Git revisions of `protoslang/protos`; every served
@@ -139,7 +141,6 @@ Approved delivery contract:
   compatibility, or authority decision, stop that slice and return to the Protos
   WEBxxx governance/approval process.
 
-Canonical live coordination for public website content is maintained in
-`protoslang/protos-website` Issues. Cross-repository dependencies on
-canonical Protos sources and architecture remain documented by the owning
-repository's Issues and durable decision records.
+Live coordination for all website work is maintained in `protoslang/protos`
+Issues, following the coordination rules of that repository. Durable decision
+records remain in the repositories that own them.
