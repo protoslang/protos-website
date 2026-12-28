@@ -24,8 +24,13 @@ repositoryBase: "https://repository.invalid/"
 nul: Text.decodeExact(Text.bytesFromArray(Array(0)))
 visibleNul: Text.decodeExact(Text.bytesFromArray(Array(226, 144, 128)))
 
-// NUL is shown as U+2400 SYMBOL FOR NULL; the admitted source keeps it.
+// For source files shown without parsing: NUL is shown as U+2400 SYMBOL FOR
+// NULL; the admitted source keeps it.
 presentText: (text) => { Text.replaceAll(text, nul, visibleNul) }
+
+// `std:markdown` replaces NUL with U+FFFD in the source and in numeric
+// entities, so the text of a parsed tree is presented unchanged.
+parsedText: (text) => { text }
 
 // ---------------------------------------------------------------------------
 // Heading identities
@@ -312,7 +317,8 @@ projectTable: (node, ctx, state) => {
     Html.element("div", %{ "class": "table-scroll" }, table)
 }
 
-// Public entry point: one private resolution state per projection.
+// Public entry point: one private resolution state per projection. The node
+// must come from `std:markdown`: its text is not searched for NUL.
 project: (node, ctx, tight) => { projectNode(node, ctx, tight, makeResolution()) }
 
 projectNode: (node, ctx, tight, state) => {
@@ -363,29 +369,29 @@ projectNode: (node, ctx, tight, state) => {
         word: if(space < 0) { info } else { Text.slice(info, 0, space) }
         language: if(info.size() == 0) { null } else { Text.lowerAscii(word) }
         if(language != null && !Http.isSegment(language)) { language = null }
-        ^Highlighting.codeBlock(node.value, language, ctx.budget, presentText)
+        ^Highlighting.codeBlock(node.value, language, ctx.budget, parsedText)
     }
-    if(kind == "htmlBlock") { ^Html.element("pre", %{ "class": "inert-html" }, presentText(node.value)) }
-    if(kind == "text") { ^presentText(node.value) }
+    if(kind == "htmlBlock") { ^Html.element("pre", %{ "class": "inert-html" }, node.value) }
+    if(kind == "text") { ^node.value }
     if(kind == "emphasis") { ^Html.element("em", ...projectChildren(node, ctx, false, state)) }
     if(kind == "strong") { ^Html.element("strong", ...projectChildren(node, ctx, false, state)) }
-    if(kind == "codeSpan") { ^Html.element("code", presentText(node.value)) }
+    if(kind == "codeSpan") { ^Html.element("code", node.value) }
     if(kind == "link") {
         href: resolveDestination(node.destination, ctx, state)
         children: projectChildren(node, ctx, false, state)
         if(href == null) { ^Html.fragment(...children) }
         ^Html.a(%{ "href": href }, ...children)
     }
-    if(kind == "image") { ^Html.element("span", %{ "class": "image-alt" }, presentText(plainText(node))) }
+    if(kind == "image") { ^Html.element("span", %{ "class": "image-alt" }, plainText(node)) }
     if(kind == "softBreak") { ^"\n" }
     if(kind == "hardBreak") { ^Html.element("br") }
-    if(kind == "htmlInline") { ^presentText(node.value) }
+    if(kind == "htmlInline") { ^node.value }
     if(kind == "strikethrough") { ^Html.element("del", ...projectChildren(node, ctx, false, state)) }
     if(kind == "table") { ^projectTable(node, ctx, state) }
     if(kind == "tableRow") { ^projectRow(node, ctx, null, false, state) }
     if(kind == "tableCell") { ^Html.element("td", ...projectChildren(node, ctx, false, state)) }
     // Outside the admitted profile: keep text inert.
-    presentText(plainText(node))
+    plainText(node)
 }
 
 // Source -> { node, headings }.

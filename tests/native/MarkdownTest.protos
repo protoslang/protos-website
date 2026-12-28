@@ -7,6 +7,7 @@ Assertions: import("std:test/assertions")
 Support: import("./Support.protos")
 Text: import("../../Site/Text.protos")
 Markdown: import("../../Site/Markdown.protos")
+Highlighting: import("../../Site/Highlighting.protos")
 Render: import("../../Site/Render.protos")
 Config: import("../../Site/Config.protos")
 
@@ -454,6 +455,48 @@ tests: [
         Assertions.require(Markdown.presentText(bom + Support.decode(Array(0))) == bom + visible)
         // U+FFFD survives rendering.
         Assertions.require(has(html("a" + replacement), "a" + replacement))
+        null
+    }),
+    Test("NUL in Markdown is U+FFFD in every kind of text", () => {
+        nul: Support.decode(Array(0))
+        visible: Support.decode(Array(226, 144, 128))
+        replaced: "a" + Support.decode(Array(239, 191, 189)) + "b"
+        raw: "a" + nul + "b"
+        check: (source) => {
+            out: html(source)
+            Assertions.require(has(out, replaced))
+            Assertions.require(!has(out, nul))
+            Assertions.require(!has(out, visible))
+        }
+        // Raw NUL: paragraph, heading, emphasis, link text and image text.
+        check(raw)
+        check("# " + raw)
+        check("*" + raw + "*")
+        check("[" + raw + "](https://example.com/)")
+        check("![" + raw + "](https://example.com/x.png)")
+        // Code span, fences (plain and highlighted) and indented code.
+        check("x `" + raw + "` y")
+        check(lines("```", raw, "```"))
+        check(lines("```protos", "// " + raw, "```"))
+        check("    " + raw)
+        // Raw HTML, block and inline.
+        check("<div>" + raw + "</div>")
+        check("x <i title=\"" + raw + "\"> y")
+        // Table cell.
+        check(lines("| H |", "| - |", "| " + raw + " |"))
+        // Numeric entities.
+        check("a&#0;b")
+        check("a&#x0;b")
+        check("# a&#0;b")
+        check("![a&#0;b](https://example.com/x.png)")
+        null
+    }),
+    Test("NUL in a source file is shown as U+2400", () => {
+        nul: Support.decode(Array(0))
+        node: Highlighting.codeBlock("// a" + nul + "b\n", "protos", Highlighting.makeBudget(), Markdown.presentText)
+        out: Html.render(node)
+        Assertions.require(has(out, "a" + Support.decode(Array(226, 144, 128)) + "b"))
+        Assertions.require(!has(out, nul))
         null
     }),
     Test("exact rendering of a combined document", () => {
