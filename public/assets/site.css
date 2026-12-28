@@ -925,6 +925,11 @@ footer {
   align-items: start;
 }
 
+.doc-layout-wide {
+  --max-width: 110rem;
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
 .doc-sidebar,
 .doc-toc {
   position: sticky;
@@ -1033,6 +1038,32 @@ footer {
   white-space: pre;
   background: transparent;
   color: inherit;
+}
+
+/* Source files: line numbers in their own column, never selected or copied. */
+.source-lines {
+  display: flex;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.source-lines .code-block {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
+}
+
+.line-numbers {
+  flex: none;
+  overflow: hidden;
+  padding: 1.1rem 0.9rem;
+  border-right: 1px solid #263445;
+  background: #0d1117;
+  color: #8b949e;
+  font: 13px/1.6 'JetBrains Mono', ui-monospace, monospace;
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .markdown :not(pre) > code {
@@ -1214,4 +1245,10 @@ footer {
   .doc-filter {
     grid-template-columns: 1fr;
   }
+}
+
+/* Show the characters to type: no ligatures for `===`, `==` or `=>`. Last,
+   because every `font` shorthand above resets this property. */
+:is(pre, code, .provenance dd, [data-doc-identity], .playground-source) {
+  font-variant-ligatures: none;
 }

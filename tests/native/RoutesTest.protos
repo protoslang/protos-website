@@ -2846,6 +2846,26 @@ tests: [
         Assertions.require(dispatch(conditional).status == 304)
         null
     }),
+    Test("source files use the wide layout with line numbers", () => {
+        catalog: Catalog.admitTree(Catalog.normalizeCommit(Json.parseBytes(F.commit, 1048576)), F.tree).catalog
+        bodyOf: (path, kind, content) => {
+            Html.render(Pages.document(catalog, "fresh", {
+                path: path
+                contentKind: kind
+                content: content
+            }).body)
+        }
+        file: bodyOf("protos/examples/hello-world.protos", "protos", "a: 1\nb: 2\n")
+        Assertions.require(Text.contains(file, "class=\"doc-layout doc-layout-wide shell\""))
+        Assertions.require(Text.contains(file, "<pre aria-hidden=\"true\" class=\"line-numbers\"><code>1\n2</code></pre>"))
+        Assertions.require(!Text.contains(file, "doc-toc"))
+        // Prose keeps its width, and its examples have no numbers.
+        prose: bodyOf("spec/PROTOS_LANGUAGE_SPEC.md", "markdown", "# T\n\n```protos\na: 1\n```\n")
+        Assertions.require(Text.contains(prose, "class=\"doc-layout shell\""))
+        Assertions.require(Text.contains(prose, "class=\"doc-toc\""))
+        Assertions.require(!Text.contains(prose, "line-numbers"))
+        null
+    }),
     Test("route registry", () => {
         // Changelog routes.
         Assertions.require(Arrays.contains(Routes.fixedPublicPaths, "/reference/language/changelog/protos-spec-changelog-01300-01399/"))

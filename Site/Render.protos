@@ -170,14 +170,16 @@ toc: (headings) => {
     }, Html.element("h2", %{ "id": "toc-title" }, "On this page"), Html.element("ul", ...items))
 }
 
-docLayout: (sidebar, article, headings) => {
-    Html.element("div", %{ "class": "doc-layout shell" },
+// A `wide` page has no table of contents: its article takes that space and
+// grows with the window.
+docLayout: (sidebar, article, headings, wide: false) => {
+    Html.element("div", %{ "class": if(wide) { "doc-layout doc-layout-wide shell" } else { "doc-layout shell" } },
         Html.element("aside", %{
             "class": "doc-sidebar"
             "aria-label": "Documentation navigation"
         }, sidebar),
         Html.element("article", %{ "class": "doc-article" }, article),
-        Html.element("aside", %{ "class": "doc-toc" }, toc(headings)))
+        if(wide) { Html.fragment() } else { Html.element("aside", %{ "class": "doc-toc" }, toc(headings)) })
 }
 
 notice: (kind, ...children) => {

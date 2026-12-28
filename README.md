@@ -86,6 +86,7 @@ repository renders, navigates and serves it without maintaining a content fork.
   `assets/shell/` and is joined only at fixed structural boundaries.
 - **Highlighting** is native: `std:source/highlight` from the installed
   Protos Standard Library (I191), with fixed CSS classes (`public/assets/highlight.css`).
+  Source file pages add a separate column of line numbers.
   There is no TextMate grammar, Shiki or regex tokenizer.
 - **Browser JavaScript** (`public/assets/site.js`) only enhances: menu, theme,
   copy button, list filtering and release link refresh. Pages are complete

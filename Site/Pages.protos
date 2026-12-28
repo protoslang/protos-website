@@ -103,8 +103,8 @@ sidebar: (currentPath) => {
     Html.fragment(...groups)
 }
 
-docPage: (title, description, path, indexable, currentPath, article, headings) => {
-    page(title, description, path, indexable, mainElement(Render.docLayout(sidebar(currentPath), article, headings)))
+docPage: (title, description, path, indexable, currentPath, article, headings, wide: false) => {
+    page(title, description, path, indexable, mainElement(Render.docLayout(sidebar(currentPath), article, headings, wide: wide)))
 }
 
 // ---------------------------------------------------------------------------
@@ -411,7 +411,7 @@ document: (catalog, state, source) => {
         Markdown.render(source.content, ctx)
     } else {
         {
-            node: Highlighting.codeBlock(source.content, "protos", ctx.budget, Markdown.presentText)
+            node: Highlighting.sourceFile(source.content, ctx.budget, Markdown.presentText)
             headings: Array()
         }
     }
@@ -425,7 +425,8 @@ document: (catalog, state, source) => {
         el("div", if(source.contentKind == "markdown") { "doc-content markdown" } else { "doc-content source" }, rendered.node))
     docPage(entry.relative + " — Protos",
         "Canonical Protos source " + entry.path + " at commit " + shortSha(catalog.revision) + ".",
-        "/docs/document/" + entry.path, Catalog.isPublicNavigation(entry), null, article, rendered.headings)
+        "/docs/document/" + entry.path, Catalog.isPublicNavigation(entry), null, article, rendered.headings,
+        wide: source.contentKind != "markdown")
 }
 
 // ---------------------------------------------------------------------------

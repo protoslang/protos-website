@@ -118,6 +118,35 @@ tests: [
         Highlighting.codeBlock(emoji, "protos", fresh, same)
         Assertions.require(fresh.candidates == 1 && fresh.units == 2)
         null
+    }),
+    Test("source files have one number per line and an unchanged block", () => {
+        same: (t) => { t }
+        check: (source, count, numbers) => {
+            Assertions.require(Highlighting.lineCount(source) == count)
+            block: Html.render(Highlighting.codeBlock(source, "protos", Highlighting.makeBudget(), same))
+            rendered: Html.render(Highlighting.sourceFile(source, Highlighting.makeBudget(), same))
+            Assertions.require(rendered ==
+                "<div class=\"source-lines\"><pre aria-hidden=\"true\" class=\"line-numbers\"><code>" +
+                numbers + "</code></pre>" + block + "</div>")
+        }
+        check("", 0, "")
+        check("x", 1, "1")
+        // A final line feed opens no new line; empty lines count.
+        check("x\n", 1, "1")
+        check("x\n\n", 2, "1\n2")
+        check("\nx\ny", 3, "1\n2\n3")
+        // CRLF ends one line.
+        check("x\r\ny\r\n", 2, "1\n2")
+        // A comment and a string over several lines.
+        check("/* a\nb */\nx: \"\"\"\n    c\n    \"\"\"\n", 5, "1\n2\n3\n4\n5")
+        null
+    }),
+    Test("source files without color have line numbers", () => {
+        source: Support.repeat("x\n", 20000)
+        rendered: Html.render(Highlighting.sourceFile(source, Highlighting.makeBudget(), (t) => { t }))
+        Assertions.require(Text.contains(rendered, "data-highlight=\"uncolored\""))
+        Assertions.require(Text.contains(rendered, "\n19999\n20000</code></pre><pre "))
+        null
     })
 ]
 

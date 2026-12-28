@@ -11,6 +11,7 @@ Html: import("std:html")
 Arrays: import("std:collections/array")
 Config: import("./Config.protos")
 Text: import("./Text.protos")
+Acc: import("./ArrayAccumulator.protos")
 
 roleClasses: %{
     "plain": "hl-plain"
@@ -90,4 +91,39 @@ codeBlock: (source, language, budget, presentText) => {
         Html.element("span", %{ "class": cssClass }, presentText(run.text))
     })
     Html.element("pre", %{ "class": "code-block highlighted" }, codeElement(language, ...spans))
+}
+
+// Displayed lines: a final line feed ends the last line, it opens no new one.
+lineCount: (source) => {
+    bytes: Encoding.UTF8.encode(source)
+    size: bytes.size()
+    if(size == 0) { ^0 }
+    count: if(bytes[size - 1] == 10) { 0 } else { 1 }
+    index: 0
+    while(index < size) {
+        if(bytes[index] == 10) { count = count + 1 }
+        index = index + 1
+    }
+    count
+}
+
+lineNumbers: (count) => {
+    numbers: Acc.create()
+    line: 1
+    while(line <= count) {
+        Acc.append(numbers, Text.decimal(line))
+        line = line + 1
+    }
+    Text.join(Acc.finish(numbers), "\n")
+}
+
+// A complete source file: its code block, unchanged, after a separate column
+// of line numbers. Code lines never wrap, so both columns stay aligned.
+sourceFile: (source, budget, presentText) => {
+    Html.element("div", %{ "class": "source-lines" },
+        Html.element("pre", %{
+            "class": "line-numbers"
+            "aria-hidden": "true"
+        }, Html.element("code", lineNumbers(lineCount(source)))),
+        codeBlock(source, "protos", budget, presentText))
 }
