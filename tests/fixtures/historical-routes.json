@@ -6,7 +6,7 @@
     "not-found": 13,
     "crawled-not-indexed": 110
   },
-  "notes": "originalClassification is acceptance metadata from the original audit, not the expected new HTTP result. Historical published API modules have explicit identities and must return 200 in public acceptance. Unavailable publications must return 503 in fixture mode. Canonical-document redirects require continued admission by the captured catalog.",
+  "notes": "originalClassification is acceptance metadata from the original audit, not the expected new HTTP result. Historical published API modules carry an ordered Array of candidate identities (current Standard Library name first, older publication name last); in public acceptance each must answer 200 with the module page at the historical address or 308 to the selected publication's canonical route, never 404. Unavailable publications must return 503 in fixture mode. Canonical-document redirects require continued admission by the captured catalog.",
   "routes": [
     {
       "url": "/reference/standard-library/source/io/processstreams/",
@@ -544,98 +544,98 @@
       "url": "/reference/standard-library/api/math/integer/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:math/Integer",
+      "target": ["std:math/integer", "std:math/Integer"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/uri/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:uri",
+      "target": ["std:uri"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/network/ipendpoints/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:network/IpEndpoints",
+      "target": ["std:network/ip_endpoints", "std:network/IpEndpoints"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/cli/commandline/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:cli/CommandLine",
+      "target": ["std:cli/command_line", "std:cli/CommandLine"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/text/latin1/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:text/Latin1",
+      "target": ["std:text/latin1", "std:text/Latin1"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/network/ipaddresses/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:network/IpAddresses",
+      "target": ["std:network/ip_addresses", "std:network/IpAddresses"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/text/utf16be/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:text/UTF16BE",
+      "target": ["std:text/utf16be", "std:text/UTF16BE"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/io/processstreams/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:io/ProcessStreams",
+      "target": ["std:io/process_streams", "std:io/ProcessStreams"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/collections/set/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:collections/Set",
+      "target": ["std:collections/set", "std:collections/Set"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/io/files/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:io/Files",
+      "target": ["std:io/files", "std:io/Files"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/collections/array/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:collections/Array",
+      "target": ["std:collections/array", "std:collections/Array"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/collections/identityset/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:collections/IdentitySet",
+      "target": ["std:collections/identity_set", "std:collections/IdentitySet"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/csv/csv/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:csv/CSV",
+      "target": ["std:csv/csv", "std:csv/CSV"],
       "expectedStatus": 200
     },
     {
       "url": "/reference/standard-library/api/crypto/sha256/",
       "originalClassification": "crawled-not-indexed",
       "disposition": "published-api-module",
-      "target": "std:crypto/SHA256",
+      "target": ["std:crypto/sha256", "std:crypto/SHA256"],
       "expectedStatus": 200
     },
     {

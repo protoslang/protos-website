@@ -17,21 +17,33 @@ allowedDispositions: Array(
     "published-api-module", "published-api-index", "retired"
 )
 
+// Ordered candidate identities per historical address: the current Standard
+// Library name first, the name of the older publication last.
 publishedApiModules: Array(
-    Array("/reference/standard-library/api/math/integer/", "std:math/Integer"),
-    Array("/reference/standard-library/api/network/ipendpoints/", "std:network/IpEndpoints"),
-    Array("/reference/standard-library/api/cli/commandline/", "std:cli/CommandLine"),
-    Array("/reference/standard-library/api/text/latin1/", "std:text/Latin1"),
-    Array("/reference/standard-library/api/network/ipaddresses/", "std:network/IpAddresses"),
-    Array("/reference/standard-library/api/text/utf16be/", "std:text/UTF16BE"),
-    Array("/reference/standard-library/api/io/processstreams/", "std:io/ProcessStreams"),
-    Array("/reference/standard-library/api/collections/set/", "std:collections/Set"),
-    Array("/reference/standard-library/api/io/files/", "std:io/Files"),
-    Array("/reference/standard-library/api/collections/array/", "std:collections/Array"),
-    Array("/reference/standard-library/api/collections/identityset/", "std:collections/IdentitySet"),
-    Array("/reference/standard-library/api/csv/csv/", "std:csv/CSV"),
-    Array("/reference/standard-library/api/crypto/sha256/", "std:crypto/SHA256"),
-    Array("/reference/standard-library/api/uri/", "std:uri")
+    Array("/reference/standard-library/api/math/integer/", Array("std:math/integer", "std:math/Integer")),
+    Array("/reference/standard-library/api/network/ipendpoints/", Array("std:network/ip_endpoints", "std:network/IpEndpoints")),
+    Array("/reference/standard-library/api/cli/commandline/", Array("std:cli/command_line", "std:cli/CommandLine")),
+    Array("/reference/standard-library/api/text/latin1/", Array("std:text/latin1", "std:text/Latin1")),
+    Array("/reference/standard-library/api/network/ipaddresses/", Array("std:network/ip_addresses", "std:network/IpAddresses")),
+    Array("/reference/standard-library/api/text/utf16be/", Array("std:text/utf16be", "std:text/UTF16BE")),
+    Array("/reference/standard-library/api/io/processstreams/", Array("std:io/process_streams", "std:io/ProcessStreams")),
+    Array("/reference/standard-library/api/collections/set/", Array("std:collections/set", "std:collections/Set")),
+    Array("/reference/standard-library/api/io/files/", Array("std:io/files", "std:io/Files")),
+    Array("/reference/standard-library/api/collections/array/", Array("std:collections/array", "std:collections/Array")),
+    Array("/reference/standard-library/api/collections/identityset/", Array("std:collections/identity_set", "std:collections/IdentitySet")),
+    Array("/reference/standard-library/api/csv/csv/", Array("std:csv/csv", "std:csv/CSV")),
+    Array("/reference/standard-library/api/crypto/sha256/", Array("std:crypto/sha256", "std:crypto/SHA256")),
+    Array("/reference/standard-library/api/uri/", Array("std:uri"))
+)
+
+// Historical addresses whose current module name gives a different canonical
+// route; they must answer a permanent redirect once that name is published.
+renamedApiAddresses: Array(
+    "/reference/standard-library/api/cli/commandline/",
+    "/reference/standard-library/api/collections/identityset/",
+    "/reference/standard-library/api/io/processstreams/",
+    "/reference/standard-library/api/network/ipaddresses/",
+    "/reference/standard-library/api/network/ipendpoints/"
 )
 
 // Suffixes equivalent to the former `/core/u?int(8|16|32|64)/$` pattern.
@@ -40,8 +52,10 @@ fixedWidthIntegerSuffixes: Array(
     "/core/uint8/", "/core/uint16/", "/core/uint32/", "/core/uint64/"
 )
 
-// Route records with plain String/Integer values; target is null when the
-// fixture holds JSON null.
+// Route records with plain String/Integer values; target is { kind: "none" }
+// for JSON null, { kind: "string", value } for a plain target and
+// { kind: "identities", names } for the ordered candidate Array of a
+// published API module.
 routes: (filesystem) => {
     root: R.readJson(filesystem, fixtureName)
     // Historical route fixture parsed.
@@ -51,14 +65,56 @@ routes: (filesystem) => {
     Assertions.require(nodes != null)
     Arrays.map(nodes, (node) => {
         targetNode: Json.field(node, "target")
+        target: if(Json.isNull(targetNode)) {
+            {
+                kind: "none"
+            }
+        } else {
+            identities: Json.items(targetNode)
+            if(identities != null) {
+                {
+                    kind: "identities"
+                    names: Arrays.map(identities, (item) => { Json.string(item) })
+                }
+            } else {
+                {
+                    kind: "string"
+                    value: Json.string(targetNode)
+                }
+            }
+        }
         {
             url: Json.stringField(node, "url")
             originalClassification: Json.stringField(node, "originalClassification")
             disposition: Json.stringField(node, "disposition")
-            target: if(Json.isNull(targetNode)) { null } else { Json.string(targetNode) }
+            target: target
             expectedStatus: Json.integerField(node, "expectedStatus", 100, 599)
         }
     })
+}
+
+// Rendered registry target literal for the parity check.
+registryTarget: (target) => {
+    if(target.kind == "none") { ^"null" }
+    if(target.kind == "string") { ^"\"" + target.value + "\"" }
+    "[\"" + Text.join(target.names, "\", \"") + "\"]"
+}
+
+// Element-wise identity comparison.
+sameNames: (left, right) => {
+    if(left.size() != right.size()) { ^false }
+    index: 0
+    same: true
+    left.each((name) => {
+        if(name != right[index]) { same = false }
+        index = index + 1
+    })
+    same
+}
+
+// Canonical API route of a module identity.
+apiRouteOf: (name) => {
+    "/reference/standard-library/api/" + Text.lowerAscii(Text.slice(name, 4, name.size())) + "/"
 }
 
 withDisposition: (all, disposition) => {
@@ -93,7 +149,13 @@ tests: [
             Assertions.require(Arrays.contains(allowedDispositions, route.disposition))
             if(route.disposition != "retired") {
                 // Non-retired route <route.url> has a target.
-                Assertions.require(route.target != null && route.target.size() > 0)
+                Assertions.require(route.target.kind != "none")
+            }
+            if(route.disposition == "published-api-module") {
+                // Published API candidates are complete identities.
+                for(name in route.target.names) {
+                    Assertions.require(name != null && name.size() > 4 && Text.startsWith(name, "std:"))
+                }
             }
         }
     }),
@@ -102,7 +164,7 @@ tests: [
         registry: R.readText(fs, "Site/LegacyRoutes.protos")
         for(route in routes(fs)) {
             if(route.disposition != "fixed-page") {
-                target: if(route.target == null) { "null" } else { "\"" + route.target + "\"" }
+                target: registryTarget(route.target)
                 entry: "\"" + route.url + "\": [\"" + route.disposition + "\", " + target + "]"
                 // Registry entry for <route.url>.
                 Assertions.require(Text.contains(registry, entry))
@@ -124,15 +186,27 @@ tests: [
         for(route in modules) {
             // Exact mapping for <route.url>.
             Assertions.require(expected.containsKey(route.url))
-            Assertions.require(expected[route.url] == route.target)
-            // Expected HTTP 200.
+            Assertions.require(route.target.kind == "identities")
+            Assertions.require(sameNames(route.target.names, expected[route.url]))
+            // Expected HTTP 200 (page at the historical address, or a
+            // permanent redirect to the canonical route of the publication).
             Assertions.require(route.expectedStatus == 200)
-            // Canonical target construction.
-            Assertions.require(
-                route.url ==
-                    "/reference/standard-library/api/" +
-                    Text.lowerAscii(Text.slice(route.target, 4, route.target.size())) + "/"
-            )
+            // The historical address is the canonical route of a candidate.
+            canonical: false
+            for(name in route.target.names) {
+                if(apiRouteOf(name) == route.url) { canonical = true }
+            }
+            Assertions.require(canonical)
+            renamed: Arrays.contains(renamedApiAddresses, route.url)
+            if(renamed) {
+                // Renamed modules redirect once the current name is published.
+                Assertions.require(route.target.names.size() == 2)
+                Assertions.require(apiRouteOf(route.target.names[0]) != route.url)
+                Assertions.require(apiRouteOf(route.target.names[1]) == route.url)
+            } else {
+                // Same-address modules keep serving the historical address.
+                Assertions.require(apiRouteOf(route.target.names[0]) == route.url)
+            }
         }
     }),
     Test("retired routes", (environment) => {

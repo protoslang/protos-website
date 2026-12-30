@@ -340,24 +340,44 @@ class Harness:
             elif disposition == "canonical-document":
                 ok = status == 308 and headers.get("location") == ORIGIN + "/docs/document/" + route["target"]
             elif disposition == "published-api-module":
-                ok = (
-                    route["expectedStatus"] == 200
-                    and status == 200
-                    and publication is not None
-                    and route["target"] in published_names
-                    and headers.get("content-type", "").startswith("text/html")
-                )
+                candidates = route["target"]
+                # Canonical API route of a module identity.
+                routes_of = {
+                    name: "/reference/standard-library/api/" + name[4:].lower() + "/"
+                    for name in candidates
+                }
+                served = [name for name in candidates if name in published_names]
 
-                if ok:
-                    canonical = ORIGIN + route["url"]
-                    page = PageHead(body)
-
+                if status == 308:
+                    # A renamed module: permanent redirect to the canonical
+                    # route of the identity the publication actually serves.
                     ok = (
-                        page.canonicals == [canonical]
-                        and page.valid_social(canonical)
-                        and page.titles == [route["target"] + " — Protos API"]
-                        and publication["sourceRevision"].encode() in body
+                        route["expectedStatus"] == 200
+                        and publication is not None
+                        and len(served) == 1
+                        and routes_of[served[0]] != route["url"]
+                        and headers.get("location") == ORIGIN + routes_of[served[0]]
                     )
+                else:
+                    ok = (
+                        route["expectedStatus"] == 200
+                        and status == 200
+                        and publication is not None
+                        and len(served) == 1
+                        and routes_of[served[0]] == route["url"]
+                        and headers.get("content-type", "").startswith("text/html")
+                    )
+
+                    if ok:
+                        canonical = ORIGIN + route["url"]
+                        page = PageHead(body)
+
+                        ok = (
+                            page.canonicals == [canonical]
+                            and page.valid_social(canonical)
+                            and page.titles == [served[0] + " — Protos API"]
+                            and publication["sourceRevision"].encode() in body
+                        )
             else:
                 ok = status == 200
             self.check(ok and status not in (301, 302), "historical %s -> %d" % (route["url"], status))

@@ -203,6 +203,67 @@ requireCachedPage: (worker, dispatch, path) => {
     first
 }
 
+// Historical published API addresses with their ordered candidate module
+// identities: the current Standard Library name first, the name of the older
+// publication last.
+historicalApiAddresses: Array(
+    Array("/reference/standard-library/api/math/integer/", "std:math/integer", "std:math/Integer"),
+    Array("/reference/standard-library/api/network/ipendpoints/", "std:network/ip_endpoints", "std:network/IpEndpoints"),
+    Array("/reference/standard-library/api/cli/commandline/", "std:cli/command_line", "std:cli/CommandLine"),
+    Array("/reference/standard-library/api/text/latin1/", "std:text/latin1", "std:text/Latin1"),
+    Array("/reference/standard-library/api/network/ipaddresses/", "std:network/ip_addresses", "std:network/IpAddresses"),
+    Array("/reference/standard-library/api/text/utf16be/", "std:text/utf16be", "std:text/UTF16BE"),
+    Array("/reference/standard-library/api/io/processstreams/", "std:io/process_streams", "std:io/ProcessStreams"),
+    Array("/reference/standard-library/api/collections/set/", "std:collections/set", "std:collections/Set"),
+    Array("/reference/standard-library/api/io/files/", "std:io/files", "std:io/Files"),
+    Array("/reference/standard-library/api/collections/array/", "std:collections/array", "std:collections/Array"),
+    Array("/reference/standard-library/api/collections/identityset/", "std:collections/identity_set", "std:collections/IdentitySet"),
+    Array("/reference/standard-library/api/csv/csv/", "std:csv/csv", "std:csv/CSV"),
+    Array("/reference/standard-library/api/crypto/sha256/", "std:crypto/sha256", "std:crypto/SHA256"),
+    Array("/reference/standard-library/api/uri/", "std:uri")
+)
+
+// A dispatchable Worker whose selected D064 publication contains exactly the
+// given module identities.
+apiPublicationFor: (identities) => {
+    fixture: F.d064()
+    entries: Text.join(Arrays.map(identities, (name) => {
+        "{\"identity\":{\"kind\":\"std\",\"name\":\"" + name + "\"},\"documentation\":null," +
+            "\"source\":{\"path\":\"protos/lib/module.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}}"
+    }), ",")
+    document: Json.parseBytes(Support.utf8("{\"modules\":[" + entries + "],\"symbols\":[]}"), 2097152)
+    model: D064.model(fixture.lock, document)
+
+    worker: Routes.makeWorker(null)
+    worker.site = fixtureService().site()
+
+    available: true
+
+    worker.call = (operation, ...arguments) => {
+        if(operation == "asset") { ^null }
+        if(operation == "catalog") {
+            ^{ status: "unavailable" }
+        }
+        if(operation == "publishedApi") {
+            if(!available) { ^{ status: "unavailable" } }
+            ^{
+                status: "ok"
+                unchanged: false
+                model: model
+                lock: fixture.lock
+                state: "fresh"
+            }
+        }
+        Error { message: "Unexpected fixture operation" }.signal()
+    }
+
+    {
+        model: model
+        dispatch: Routes.makeDispatcher(worker)
+        setAvailable: (value) => { available = value }
+    }
+}
+
 tests: [
     Test("public page campaign parameters", () => {
         dispatch: fixtureDispatcher(fixtureService())
@@ -742,67 +803,42 @@ tests: [
     }),
 
     Test("historical published API modules render exact identities", () => {
-        fixture: F.d064()
-        document: Json.parseBytes(Support.utf8("{\"modules\":[{\"identity\":{\"kind\":\"std\",\"name\":\"std:math/Integer\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/math/Integer.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:network/IpEndpoints\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/network/IpEndpoints.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:cli/CommandLine\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/cli/CommandLine.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:text/Latin1\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/text/Latin1.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:network/IpAddresses\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/network/IpAddresses.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:text/UTF16BE\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/text/UTF16BE.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:io/ProcessStreams\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/io/ProcessStreams.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:collections/Set\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/collections/Set.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:io/Files\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/io/Files.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:collections/Array\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/collections/Array.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:collections/IdentitySet\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/collections/IdentitySet.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:csv/CSV\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/csv/CSV.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:crypto/SHA256\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/crypto/SHA256.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}},{\"identity\":{\"kind\":\"std\",\"name\":\"std:uri\"},\"documentation\":null,\"source\":{\"path\":\"protos/lib/uri.protos\",\"range\":{\"start\":{\"line\":1},\"end\":{\"line\":1}}}}],\"symbols\":[]}"), 2097152)
-        model: D064.model(fixture.lock, document)
-
-        worker: Routes.makeWorker(null)
-        worker.site = fixtureService().site()
-
-        available: true
-
-        worker.call = (operation, ...arguments) => {
-            if(operation == "asset") { ^null }
-            if(operation == "catalog") {
-                ^{ status: "unavailable" }
-            }
-            if(operation == "publishedApi") {
-                if(!available) { ^{ status: "unavailable" } }
-                ^{
-                    status: "ok"
-                    unchanged: false
-                    model: model
-                    lock: fixture.lock
-                    state: "fresh"
-                }
-            }
-            Error { message: "Unexpected fixture operation" }.signal()
-        }
-
-        dispatch: Routes.makeDispatcher(worker)
-
-        pairs: Array(
-            Array("/reference/standard-library/api/math/integer/", "std:math/Integer"),
-            Array("/reference/standard-library/api/network/ipendpoints/", "std:network/IpEndpoints"),
-            Array("/reference/standard-library/api/cli/commandline/", "std:cli/CommandLine"),
-            Array("/reference/standard-library/api/text/latin1/", "std:text/Latin1"),
-            Array("/reference/standard-library/api/network/ipaddresses/", "std:network/IpAddresses"),
-            Array("/reference/standard-library/api/text/utf16be/", "std:text/UTF16BE"),
-            Array("/reference/standard-library/api/io/processstreams/", "std:io/ProcessStreams"),
-            Array("/reference/standard-library/api/collections/set/", "std:collections/Set"),
-            Array("/reference/standard-library/api/io/files/", "std:io/Files"),
-            Array("/reference/standard-library/api/collections/array/", "std:collections/Array"),
-            Array("/reference/standard-library/api/collections/identityset/", "std:collections/IdentitySet"),
-            Array("/reference/standard-library/api/csv/csv/", "std:csv/CSV"),
-            Array("/reference/standard-library/api/crypto/sha256/", "std:crypto/SHA256"),
-            Array("/reference/standard-library/api/uri/", "std:uri")
+        // The older publication: CamelCase module identities whose canonical
+        // routes are the historical addresses.
+        legacyIdentities: Array(
+            "std:math/Integer", "std:network/IpEndpoints", "std:cli/CommandLine",
+            "std:text/Latin1", "std:network/IpAddresses", "std:text/UTF16BE",
+            "std:io/ProcessStreams", "std:collections/Set", "std:io/Files",
+            "std:collections/Array", "std:collections/IdentitySet", "std:csv/CSV",
+            "std:crypto/SHA256", "std:uri"
         )
+        publication: apiPublicationFor(legacyIdentities)
+        model: publication.model
 
-        for(pair in pairs) {
+        for(pair in historicalApiAddresses) {
             path: pair[0]
-            identity: pair[1]
+            identity: pair[pair.size() - 1]
 
-            // Exact registry identity.
-            Assertions.require(LegacyRoutes.lookup(path)[1] == identity)
+            candidates: LegacyRoutes.lookup(path)[1]
+            // Ordered candidate identities.
+            Assertions.require(candidates.size() == pair.size() - 1)
+            index: 1
+            ok: true
+            candidates.each((name) => {
+                if(name != pair[index]) { ok = false }
+                index = index + 1
+            })
+            // Exact registry identities for <path>.
+            Assertions.require(ok)
 
             module: D064.moduleNamed(model, identity)
-            // Published module present.
+            // Legacy module present in the older publication.
             Assertions.require(module != null)
             // Historical canonical preserved.
             Assertions.require(module.route == path)
 
-            response: dispatch(requestFor(path))
-            // Historical page <path>.
+            response: publication.dispatch(requestFor(path))
+            // Historical page <path> served while it stays canonical.
             Assertions.require(response.status == 200)
 
             rendered: Text.decodeExact(response.body)
@@ -821,20 +857,99 @@ tests: [
             Assertions.require(Text.contains(rendered, canonical))
         }
 
-        // Identity lookup remains exact.
-        Assertions.require(D064.moduleNamed(model, "std:collections/array") == null)
+        // Current identities are absent from the older publication.
+        Assertions.require(D064.moduleNamed(model, "std:math/integer") == null)
+        Assertions.require(D064.moduleNamed(model, "std:cli/command_line") == null)
 
         // Unknown module in available publication.
         Assertions.require(
-            dispatch(requestFor("/reference/standard-library/api/not-published/")).status ==
+            publication.dispatch(requestFor("/reference/standard-library/api/not-published/")).status ==
                 404
         )
 
-        available = false
+        publication.setAvailable(false)
 
-        for(pair in pairs) {
+        for(pair in historicalApiAddresses) {
             // Unavailable publication is not a missing module.
-            Assertions.require(dispatch(requestFor(pair[0])).status == 503)
+            Assertions.require(publication.dispatch(requestFor(pair[0])).status == 503)
+        }
+    }),
+    Test("historical published API modules follow the current publication", () => {
+        // The current publication: lowercase module identities, five of which
+        // are renamed to canonical routes that differ from the historical
+        // address.
+        currentIdentities: Array(
+            "std:math/integer", "std:network/ip_endpoints", "std:cli/command_line",
+            "std:text/latin1", "std:network/ip_addresses", "std:text/utf16be",
+            "std:io/process_streams", "std:collections/set", "std:io/files",
+            "std:collections/array", "std:collections/identity_set", "std:csv/csv",
+            "std:crypto/sha256", "std:uri"
+        )
+        publication: apiPublicationFor(currentIdentities)
+        model: publication.model
+
+        for(pair in historicalApiAddresses) {
+            path: pair[0]
+            current: pair[1]
+
+            module: D064.moduleNamed(model, current)
+            // Current module present in the selected publication.
+            Assertions.require(module != null)
+
+            response: publication.dispatch(requestFor(path))
+
+            if(module.route == path) {
+                // Same address: the module page at the historical address.
+                Assertions.require(response.status == 200)
+                rendered: Text.decodeExact(response.body)
+                // Published identity.
+                Assertions.require(Text.contains(rendered, current))
+                // Publication provenance.
+                Assertions.require(Text.contains(rendered, F.d064Revision))
+                canonical: Html.render(Html.element("link", %{
+                    "rel": "canonical"
+                    "href": "https://www.protoslang.com" + path
+                }))
+                // Exact canonical.
+                Assertions.require(Text.contains(rendered, canonical))
+            } else {
+                // Renamed module: permanent redirect to the canonical route.
+                Assertions.require(response.status == 308)
+                Assertions.require(
+                    Http.headerValue(response.headers, "Location") ==
+                        Config.publicOrigin + module.route
+                )
+                // The redirect target is served by the same publication.
+                Assertions.require(
+                    publication.dispatch(requestFor(module.route)).status == 200
+                )
+            }
+        }
+
+        // Five renamed modules redirect.
+        redirected: 0
+        for(pair in historicalApiAddresses) {
+            module: D064.moduleNamed(model, pair[1])
+            if(module.route != pair[0]) { redirected = redirected + 1 }
+        }
+        // Five permanent redirects.
+        Assertions.require(redirected == 5)
+
+        // Legacy identities are absent from the current publication.
+        Assertions.require(D064.moduleNamed(model, "std:cli/CommandLine") == null)
+        Assertions.require(D064.moduleNamed(model, "std:math/Integer") == null)
+
+        // Unknown module in available publication.
+        Assertions.require(
+            publication.dispatch(requestFor("/reference/standard-library/api/not-published/")).status ==
+                404
+        )
+
+        publication.setAvailable(false)
+
+        for(pair in historicalApiAddresses) {
+            // Unavailable publication is not a missing module.
+            Assertions.require(publication.dispatch(requestFor(pair[0])).status == 503)
         }
     }),
     Test("historical registry dispositions", () => {
@@ -873,11 +988,11 @@ tests: [
             LegacyRoutes.lookup("/learn/tutorials/10-actors/")[0] ==
                 "tutorial-index"
         )
-        // API identity.
-        Assertions.require(
-            LegacyRoutes.lookup("/reference/standard-library/api/cli/commandline/")[1] ==
-                "std:cli/CommandLine"
-        )
+        // API identity candidates.
+        candidates: LegacyRoutes.lookup("/reference/standard-library/api/cli/commandline/")[1]
+        Assertions.require(candidates.size() == 2)
+        Assertions.require(candidates[0] == "std:cli/command_line")
+        Assertions.require(candidates[1] == "std:cli/CommandLine")
         // Article not redirected.
         Assertions.require(
             LegacyRoutes.lookup("/community/news/2026-09-13-perf006-complete/")[0] ==

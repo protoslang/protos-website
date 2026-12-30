@@ -582,7 +582,24 @@ historical: (worker, request, path) => {
         ^Http.redirect(308, "/docs/document/" + target)
     }
     if(disposition == "family-index" || disposition == "tutorial-index") { ^directoryPage(worker, request, path, target) }
-    if(disposition == "published-api-module") { ^apiModulePage(worker, request, path, target) }
+    if(disposition == "published-api-module") {
+        reply: worker.refreshD064()
+        if(reply == null) { ^errorPage(worker, request, 503, path) }
+
+        // The first candidate identity present in the selected publication
+        // decides the answer; an older publication still serves its own name
+        // at the historical address, a current one redirects renamed modules.
+        module: null
+        target.each((name) => {
+            if(module == null) {
+                candidate: D064.moduleNamed(worker.d064Model, name)
+                if(candidate != null) { module = candidate }
+            }
+        })
+        if(module == null) { ^errorPage(worker, request, 404, path) }
+        if(module.route != path) { ^Http.redirect(308, module.route) }
+        ^apiModulePage(worker, request, path, module.name)
+    }
     null
 }
 
